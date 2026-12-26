@@ -27,5 +27,7 @@ Edit from the command line
 
 Work together
   name "Your name"        Set your name and go live
+  talk                    Read the messages from the other person and their Claude, and the last changes
+  say "text"              Send them a message. New ones are shown to them after their next command
   sync ["message"]        Send and get everything now, engine files too
   export                  Build the finished game into build/

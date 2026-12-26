@@ -1,5 +1,7 @@
 # Give a finished game to people without Claude or Git
 
+The page is hidden (a draft) since 2026-12-26, because the owner moved on from SlopeZ to Cabin Trip. Show it again with `gh release edit spill --draft=false` when a game should be shared.
+
 The page https://github.com/35zi/tandem/releases/tag/spill holds one zip per game. Links never change:
 `https://github.com/35zi/tandem/releases/download/spill/<Name>.zip`
 

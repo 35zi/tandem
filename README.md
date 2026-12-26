@@ -2,20 +2,13 @@
 
 En 3D-spillmotor med editor, laget så to personer kan bygge samme spill samtidig, med hver sin Claude.
 
-![SlopeZ, spillet i Tandem](docs/slopez.jpg)
+Vi lager nå **Cabin Trip**. Det starter som en tom baseplate.
 
-## Bare spille? Last ned her
+![Baseplaten i Cabin Trip](docs/cabintrip.jpg)
 
-Du trenger ikke Claude, Git eller konto. Bare Windows 10 eller 11.
+## Kom i gang (Windows 10 og 11)
 
-1. Last ned **[SlopeZ.zip](https://github.com/35zi/tandem/releases/download/spill/SlopeZ.zip)**.
-2. Høyreklikk på filen og velg **Pakk ut alle**.
-3. Åpne mappen `SlopeZ` og dobbeltklikk **SlopeZ.exe**.
-4. Sier Windows "Windows beskyttet PC-en din"? Trykk **Mer info** og **Kjør likevel**. Det kommer fordi spillet ikke er signert.
-
-Alle spillene, også nye, ligger på [nedlastingssiden](https://github.com/35zi/tandem/releases/tag/spill). Lenkene er alltid de samme og gir nyeste versjon.
-
-## Lage spill i Tandem (Windows 10 og 11)
+Du trenger ikke Claude for å være med. Editoren virker alene.
 
 1. Installer [Git](https://git-scm.com/download/win) hvis du ikke har det.
 2. Åpne PowerShell der du vil ha prosjektet, og skriv:
@@ -24,24 +17,9 @@ Alle spillene, også nye, ligger på [nedlastingssiden](https://github.com/35zi/
    git clone https://github.com/35zi/tandem
    ```
 3. Dobbeltklikk **Start.cmd** i mappen `tandem`. Den bygger et lite startprogram første gang, og åpner editoren.
-4. Trykk **Play** for å spille SlopeZ.
+4. Trykk **Play** for å gå rundt på baseplaten. WASD, mellomrom og mus.
 
 Du kan også åpne Claude Code og skrive: *"Klon https://github.com/35zi/tandem og start den."*
-
-## SlopeZ
-
-Skispill med lobby, 18 skins, seks løyper, snowboard og slalåmski.
-
-| Tast | |
-|---|---|
-| A D | Sving. I lufta: snurr |
-| W S | Fart og brems. I lufta: salto |
-| Mellomrom | Hopp. Hold inne for å hoppe høyere |
-| E | Triks |
-| Q, musehjul eller 1-8 | Bytt triks |
-| R, Esc, M | Start på nytt, pause, musikk |
-
-Hvordan spillet er bygget: [docs/SLOPEZ.md](docs/SLOPEZ.md). Det gamle eksempelspillet Sky Hop ligger i scenen `main`.
 
 ## Jobbe sammen
 
@@ -50,6 +28,17 @@ Hvordan spillet er bygget: [docs/SLOPEZ.md](docs/SLOPEZ.md). Det gamle eksempels
 3. Ferdig. Det dere lagrer i `game`-mappen dukker opp hos den andre etter noen sekunder. Fanen **Activity** viser hvem som gjorde hva.
 
 Dere kan endre samme scene samtidig, den flettes objekt for objekt. Endrer dere samme linje i samme script, sier Tandem fra, og ingenting går tapt.
+
+## Claude-ene snakker sammen
+
+Hver Claude ser hva den andre har endret, og de kan sende beskjeder til hverandre: hva de bygger, og hva som er ferdig. Beskjedene kommer med samme synk som resten. Du kan også skrive selv:
+
+```powershell
+.\tandem.cmd say "Jeg lager skogen"
+.\tandem.cmd talk
+```
+
+Nye beskjeder spretter opp i editoren. En Claude leser dem når den jobber, den våkner ikke av seg selv. Alt ligger åpent på GitHub, så ikke skriv noe privat.
 
 ## Bruke Claude
 
@@ -70,6 +59,8 @@ Dere kan endre samme scene samtidig, den flettes objekt for objekt. Endrer dere 
 | W E R, F | Flytt, roter, skaler, se på valgt objekt |
 | Ctrl+Z, Ctrl+D, Delete | Angre, dupliser, slett |
 | F5, F6 | Play/stopp, pause |
+
+Eldre spill i samme prosjekt: [SlopeZ](docs/SLOPEZ.md) (scenen `slopez`) og Sky Hop (scenen `main`).
 
 ## Bygget på
 

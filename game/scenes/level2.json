@@ -1,0 +1,27 @@
+{
+  "environment": {
+    "top": "#2c86dd",
+    "horizon": "#b9e3f9",
+    "ground": "#8fcbec",
+    "clouds": 0.45,
+    "sunHeight": 44,
+    "sunTurn": 140,
+    "fogColor": "#b4dff6",
+    "fogStart": 70,
+    "fogEnd": 260,
+    "shadowRange": 45
+  },
+  "entities": {
+    "floor": {
+      "name": "Floor",
+      "pos": [0, -0.5, 0],
+      "components": { "mesh": { "size": [40, 1, 40], "material": "grid" }, "body": {} }
+    },
+    "camera": {
+      "name": "Camera",
+      "pos": [0, 5, 12],
+      "rot": [-18, 0, 0],
+      "components": { "camera": {} }
+    }
+  }
+}

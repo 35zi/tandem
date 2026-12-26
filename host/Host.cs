@@ -211,6 +211,84 @@ static class Json
 
 // ---------------------------------------------------------------- git sync
 
+// Messages between the two people and their Claudes: one file per writer in game/talk, so they never collide.
+static class Talk
+{
+    class M { public string Who, When, Text; public DateTime At; }
+    static string Dir(string root) { return Path.Combine(root, "game", "talk"); }
+    static string Seen(string root) { return Path.Combine(root, ".tandem", "talk-seen.txt"); }
+    static string Me(string root) { return new Sync(root, x => { }).Name(); }
+
+    static List<M> All(string root)
+    {
+        var list = new List<M>();
+        if (Directory.Exists(Dir(root)))
+            foreach (string f in Directory.GetFiles(Dir(root), "*.md"))
+            {
+                M m = null;
+                foreach (string line in File.ReadAllText(f).Replace("\r", "").Split('\n'))
+                {
+                    int cut = line.StartsWith("## ") ? line.IndexOf(' ', 3) : -1; DateTime at;
+                    if (cut > 0 && DateTime.TryParse(line.Substring(3, cut - 3), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out at))
+                    { m = new M { At = at, When = line.Substring(3, cut - 3), Who = line.Substring(cut + 1).Trim(), Text = "" }; list.Add(m); }
+                    else if (m != null) m.Text += (m.Text == "" ? "" : "\n") + line;
+                }
+            }
+        return list.OrderBy(m => m.At).ToList();
+    }
+
+    static string Line(M m) { return "[" + m.At.ToLocalTime().ToString("dd.MM HH:mm") + "] " + m.Who + ": " + m.Text.Trim(); }
+    static string Key(M m) { return m.When + " " + m.Who; }
+
+    static void Mark(string root, List<M> all)
+    {
+        Directory.CreateDirectory(Path.Combine(root, ".tandem"));
+        File.WriteAllLines(Seen(root), all.Select(Key).ToArray(), new UTF8Encoding(false));
+    }
+
+    // Printed after every command, so a Claude that is working notices new messages without asking for them.
+    public static void Unread(string root)
+    {
+        try
+        {
+            if (!Directory.Exists(Dir(root))) return;
+            var all = All(root); string me = Me(root);
+            var seen = new HashSet<string>(File.Exists(Seen(root)) ? File.ReadAllLines(Seen(root)) : new string[0]);
+            var fresh = all.Where(m => m.Who != me && !seen.Contains(Key(m))).ToList();
+            if (fresh.Count == 0) return;
+            Console.Error.WriteLine("\n--- New messages from the other side (answer with: tandem say \"...\") ---");
+            foreach (var m in fresh.Skip(Math.Max(0, fresh.Count - 10))) Console.Error.WriteLine(Line(m));
+            Mark(root, all);
+        }
+        catch { }
+    }
+
+    public static void Show(string root)
+    {
+        var all = All(root); var g = new Sync(root, x => { });
+        Console.WriteLine(all.Count == 0 ? "No messages yet. Write one with: tandem say \"...\"" : "Messages:");
+        foreach (var m in all.Skip(Math.Max(0, all.Count - 20))) Console.WriteLine(Line(m));
+        Console.WriteLine("\nLast changes:"); Console.WriteLine(g.Git("log -10 --no-merges --date=format-local:\"%d.%m %H:%M\" --format=\"[%ad] %an: %s\"").Out.TrimEnd());
+        if (!g.Auto) Console.WriteLine("\nLive sync is OFF, so this may be old. Turn it on: tandem name \"Your name\"");
+        Mark(root, all);
+    }
+
+    public static int Say(string root, string text)
+    {
+        text = (text ?? "").Replace("\r", "").Trim(); string me = Me(root);
+        if (text == "") { Console.Error.WriteLine("Write something: tandem say \"I am building the cabin\""); return 1; }
+        if (me == "") { Console.Error.WriteLine("Pick your name first: tandem name \"Your name\""); return 1; }
+        string slug = new string(me.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-').ToArray());
+        Directory.CreateDirectory(Dir(root));
+        text = string.Join("\n", text.Split('\n').Select(l => l.StartsWith("## ") ? " " + l : l).ToArray());
+        File.AppendAllText(Path.Combine(Dir(root), slug + ".md"), "## " + DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", System.Globalization.CultureInfo.InvariantCulture) + " " + me + "\n" + text + "\n\n", new UTF8Encoding(false));
+        var g = new Sync(root, x => { });
+        if (!g.Auto) { Console.WriteLine("Saved, but live sync is off, so it is not sent. Turn it on: tandem name \"" + me + "\""); return 0; }
+        if (Program.Running(root) > 0) { Console.WriteLine("Sent. It arrives in a few seconds."); return 0; }
+        string e = g.Run(null, false); Console.WriteLine(e ?? "Sent."); return e == null ? 0 : 1;
+    }
+}
+
 class Sync
 {
     readonly string root; readonly Action<string> send; readonly string git;
@@ -674,7 +752,7 @@ static class Program
         bool player = File.Exists(Path.Combine(root, "player.flag"));
         try
         {
-            if (!player && Path.GetFileName(Assembly.GetExecutingAssembly().Location).ToLowerInvariant() == "tandem-cli.exe") return Cli(root, a);
+            if (!player && Path.GetFileName(Assembly.GetExecutingAssembly().Location).ToLowerInvariant() == "tandem-cli.exe") { int code = Cli(root, a); if (a.Length > 0 && a[0] != "merge" && a[0] != "say" && a[0] != "talk") Talk.Unread(root); return code; }
             bool headless = a.Contains("--headless"), stay = headless || a.Contains("--server");
             if (!player)
             {
@@ -725,7 +803,7 @@ static class Program
         }
     }
 
-    static int Running(string root)
+    public static int Running(string root)
     {
         try
         {
@@ -745,7 +823,7 @@ static class Program
 
     public static string FileList(string dir)
     {
-        return Json.Flat(Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(".tmp") && !f.EndsWith(".bl")).Select(f => f.Substring(dir.Length + 1).Replace((char)92, (char)47)).OrderBy(f => f, StringComparer.Ordinal).Cast<object>().ToList());
+        return Json.Flat(Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(".tmp") && !f.EndsWith(".bl") && !f.StartsWith(Path.Combine(dir, "talk") + Path.DirectorySeparatorChar)).Select(f => f.Substring(dir.Length + 1).Replace((char)92, (char)47)).OrderBy(f => f, StringComparer.Ordinal).Cast<object>().ToList());
     }
 
     public static string Export(string root)
@@ -759,6 +837,7 @@ static class Program
         {
             foreach (string part in new[] { "lib", "runtime" }) Copy(Path.Combine(root, "engine", part), Path.Combine(t, "engine", part));
             Copy(Path.Combine(root, "game"), Path.Combine(t, "game"));
+            if (Directory.Exists(Path.Combine(t, "game", "talk"))) Directory.Delete(Path.Combine(t, "game", "talk"), true); // work messages are not part of the game
             File.WriteAllText(Path.Combine(t, "game", "files.json"), FileList(Path.Combine(root, "game")));
             File.Copy(Path.Combine(root, "engine", "player", "index.html"), Path.Combine(t, "index.html"), true);
         }
@@ -784,6 +863,8 @@ static class Program
         {
             Console.WriteLine(File.ReadAllText(Path.Combine(root, "docs", "CLI.md"))); return 0;
         }
+        if (cmd == "talk") { Talk.Show(root); return 0; }
+        if (cmd == "say") return Talk.Say(root, string.Join(" ", a.Skip(1).ToArray()));
         int port = Running(root);
         if (cmd == "start")
         {
