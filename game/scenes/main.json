@@ -1,24 +1,290 @@
-{"environment":{"top":"#2c86dd","horizon":"#b9e3f9","ground":"#8fcbec","clouds":0.45,"sunHeight":44,"sunTurn":140,"fogColor":"#b4dff6","fogStart":70,"fogEnd":260,"shadowRange":45},
-"entities":{
-"manager":{"name":"Game manager","scripts":{"GameManager":{}}},
-"camera":{"name":"Camera","pos":[0,4,11],"rot":[-15,0,0],"components":{"camera":{"fov":65}},"scripts":{"FollowCamera":{}}},
-"player":{"prefab":"Player","pos":[0,0.3,3.5]},
-"start":{"name":"Start island","prefab":"Island"},
-"tree1":{"prefab":"Tree","pos":[-4.3,0,1.2],"rot":[0,40,0]},"tree2":{"prefab":"Tree","pos":[4.6,0,-2.2],"rot":[0,190,0],"scale":[0.8,0.8,0.8]},"rock1":{"prefab":"Rock","pos":[-3.2,-0.05,-4],"rot":[0,70,0]},
-"g1":{"prefab":"Gem","pos":[0,1,-1]},"g2":{"prefab":"Gem","pos":[0,1,-3]},"g3":{"prefab":"Gem","pos":[0,1,-5]},"g4":{"prefab":"Gem","pos":[0,2.8,-8.2]},
-"small1":{"prefab":"SmallIsland","pos":[0,0.5,-12.5]},"g5":{"prefab":"Gem","pos":[0,1.6,-12.5]},
-"small2":{"prefab":"SmallIsland","pos":[5.5,1.6,-18.5],"rot":[0,120,0]},"g6":{"prefab":"Gem","pos":[5.5,2.7,-18.5]},"rock2":{"prefab":"Rock","pos":[6.6,1.6,-19.6],"scale":[0.6,0.6,0.6]},
-"mover1":{"name":"Sliding platform","prefab":"Platform","pos":[5.5,1.9,-25.5],"scripts":{"Mover":{"by":[-10,0,0],"seconds":3.2}}},"g7":{"prefab":"Gem","pos":[0.5,3.3,-25.5]},"g8":{"prefab":"Gem","pos":[-4.5,3.3,-25.5]},
-"mid":{"name":"Slime island","prefab":"Island","pos":[-6,2.5,-36.5],"rot":[0,75,0]},
-"check1":{"prefab":"Checkpoint","pos":[-3.2,2.5,-31.6]},"slime1":{"prefab":"Slime","pos":[-8,2.7,-37]},"slime2":{"prefab":"Slime","pos":[-3.6,2.7,-39]},
-"tree3":{"prefab":"Tree","pos":[-11,2.5,-34.5],"rot":[0,250,0],"scale":[1.15,1.15,1.15]},"tree4":{"prefab":"Tree","pos":[-1.2,2.5,-35.5],"rot":[0,10,0],"scale":[0.75,0.75,0.75]},
-"crate1":{"name":"Crate","pos":[-9.6,3.1,-39.2],"rot":[0,12,0],"components":{"mesh":{"shape":"rounded","material":"planks"},"body":{"type":"dynamic","shape":"box","mass":3}}},"crate2":{"name":"Crate","pos":[-8.5,3.1,-40],"rot":[0,50,0],"components":{"mesh":{"shape":"rounded","material":"planks"},"body":{"type":"dynamic","shape":"box","mass":3}}},"crate3":{"name":"Crate","pos":[-9.1,4.2,-39.5],"rot":[0,30,0],"components":{"mesh":{"shape":"rounded","material":"planks"},"body":{"type":"dynamic","shape":"box","mass":3}}},
-"g9":{"prefab":"Gem","pos":[-6,3.5,-36.5]},"g10":{"prefab":"Gem","pos":[-10.5,3.5,-37]},
-"spring1":{"prefab":"Spring","pos":[-6,2.52,-42.2]},"g11":{"prefab":"Gem","pos":[-6,7,-43.5]},"g12":{"prefab":"Gem","pos":[-6,10,-45]},
-"high":{"name":"High island","prefab":"Island","pos":[-6,8.5,-54],"rot":[0,200,0]},"tree5":{"prefab":"Tree","pos":[-9.8,8.5,-56.5],"rot":[0,80,0]},"tree6":{"prefab":"Tree","pos":[-10.2,8.5,-52],"rot":[0,160,0],"scale":[0.7,0.7,0.7]},"slime3":{"prefab":"Slime","pos":[-6,8.7,-55]},"check2":{"prefab":"Checkpoint","pos":[-4,8.5,-49.8]},"g13":{"prefab":"Gem","pos":[-6,9.5,-54]},"g14":{"prefab":"Gem","pos":[-2.5,9.5,-56]},
-"mover2":{"name":"Lift","prefab":"Platform","pos":[4.4,8.6,-56],"scripts":{"Mover":{"by":[0,6.4,0],"seconds":3}}},"g15":{"prefab":"Gem","pos":[4.4,17,-56]},
-"small3":{"prefab":"SmallIsland","pos":[11,15,-58],"rot":[0,40,0]},"g16":{"prefab":"Gem","pos":[11,16.1,-58]},"small4":{"prefab":"SmallIsland","pos":[18,16.4,-54.5],"rot":[0,210,0]},"g17":{"prefab":"Gem","pos":[18,17.5,-54.5]},
-"end":{"name":"Goal island","prefab":"Island","pos":[29,17,-60],"rot":[0,130,0]},"slime4":{"prefab":"Slime","pos":[28,17.2,-58]},"g18":{"prefab":"Gem","pos":[25,18,-58]},"tree7":{"prefab":"Tree","pos":[32.5,17,-56.5]},"tree8":{"prefab":"Tree","pos":[27,17,-64.8],"rot":[0,120,0],"scale":[1.2,1.2,1.2]},
-"goal":{"prefab":"Goal","pos":[31.5,17,-62],"scale":[1.4,1.4,1.4]},
-"dust":{"name":"Drifting pollen","pos":[0,4,-25],"components":{"particles":{"rate":14,"life":9,"speed":0.5,"spread":180,"area":[50,14,80],"size":0.09,"sizeEnd":0.05,"color":"#fff6c8","colorEnd":"#fff6c8","opacity":0.7,"additive":false}}}
-}}
+{
+  "environment": {
+    "top": "#2c86dd",
+    "horizon": "#b9e3f9",
+    "ground": "#8fcbec",
+    "clouds": 0.45,
+    "sunHeight": 44,
+    "sunTurn": 140,
+    "fogColor": "#b4dff6",
+    "fogStart": 70,
+    "fogEnd": 260,
+    "shadowRange": 45,
+    "gravity": 0
+  },
+  "entities": {
+    "manager": {
+      "name": "Game manager",
+      "scripts": { "GameManager": {} }
+    },
+    "camera": {
+      "name": "Camera",
+      "pos": [0, 4, 11],
+      "rot": [-15, 0, 0],
+      "components": { "camera": { "fov": 65 } },
+      "scripts": { "FollowCamera": {} }
+    },
+    "player": {
+      "prefab": "Player",
+      "pos": [0, 0.3, 3.5]
+    },
+    "start": {
+      "name": "Start island",
+      "prefab": "Island"
+    },
+    "tree1": {
+      "prefab": "Tree",
+      "pos": [-4.3, 0, 1.2],
+      "rot": [0, 40, 0]
+    },
+    "tree2": {
+      "prefab": "Tree",
+      "pos": [4.6, 0, -2.2],
+      "rot": [0, 190, 0],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "rock1": {
+      "prefab": "Rock",
+      "pos": [-3.2, -0.05, -4],
+      "rot": [0, 70, 0]
+    },
+    "g1": {
+      "prefab": "Gem",
+      "pos": [0, 1, -1]
+    },
+    "g2": {
+      "prefab": "Gem",
+      "pos": [0, 1, -3]
+    },
+    "g3": {
+      "prefab": "Gem",
+      "pos": [0, 1, -5]
+    },
+    "g4": {
+      "prefab": "Gem",
+      "pos": [0, 2.8, -8.2]
+    },
+    "small1": {
+      "prefab": "SmallIsland",
+      "pos": [0, 0.5, -12.5]
+    },
+    "g5": {
+      "prefab": "Gem",
+      "pos": [0, 1.6, -12.5]
+    },
+    "small2": {
+      "prefab": "SmallIsland",
+      "pos": [5.5, 1.6, -18.5],
+      "rot": [0, 120, 0]
+    },
+    "g6": {
+      "prefab": "Gem",
+      "pos": [5.5, 2.7, -18.5]
+    },
+    "rock2": {
+      "prefab": "Rock",
+      "pos": [6.6, 1.6, -19.6],
+      "scale": [0.6, 0.6, 0.6]
+    },
+    "mover1": {
+      "name": "Sliding platform",
+      "prefab": "Platform",
+      "pos": [5.5, 1.9, -25.5],
+      "scripts": { "Mover": { "by": [-10, 0, 0], "seconds": 3.2 } }
+    },
+    "g7": {
+      "prefab": "Gem",
+      "pos": [0.5, 3.3, -25.5]
+    },
+    "g8": {
+      "prefab": "Gem",
+      "pos": [-4.5, 3.3, -25.5]
+    },
+    "mid": {
+      "name": "Slime island",
+      "prefab": "Island",
+      "pos": [-6, 2.5, -36.5],
+      "rot": [0, 75, 0]
+    },
+    "check1": {
+      "prefab": "Checkpoint",
+      "pos": [-3.2, 2.5, -31.6]
+    },
+    "slime1": {
+      "prefab": "Slime",
+      "pos": [-8, 2.7, -37]
+    },
+    "slime2": {
+      "prefab": "Slime",
+      "pos": [-3.6, 2.7, -39]
+    },
+    "tree3": {
+      "prefab": "Tree",
+      "pos": [-11, 2.5, -34.5],
+      "rot": [0, 250, 0],
+      "scale": [1.15, 1.15, 1.15]
+    },
+    "tree4": {
+      "prefab": "Tree",
+      "pos": [-1.2, 2.5, -35.5],
+      "rot": [0, 10, 0],
+      "scale": [0.75, 0.75, 0.75]
+    },
+    "crate1": {
+      "name": "Crate",
+      "pos": [-9.6, 3.1, -39.2],
+      "rot": [0, 12, 0],
+      "components": {
+        "mesh": { "shape": "rounded", "material": "planks" },
+        "body": { "type": "dynamic", "shape": "box", "mass": 3 }
+      }
+    },
+    "crate2": {
+      "name": "Crate",
+      "pos": [-8.5, 3.1, -40],
+      "rot": [0, 50, 0],
+      "components": {
+        "mesh": { "shape": "rounded", "material": "planks" },
+        "body": { "type": "dynamic", "shape": "box", "mass": 3 }
+      }
+    },
+    "crate3": {
+      "name": "Crate",
+      "pos": [-9.1, 4.2, -39.5],
+      "rot": [0, 30, 0],
+      "components": {
+        "mesh": { "shape": "rounded", "material": "planks" },
+        "body": { "type": "dynamic", "shape": "box", "mass": 3 }
+      }
+    },
+    "g9": {
+      "prefab": "Gem",
+      "pos": [-6, 3.5, -36.5]
+    },
+    "g10": {
+      "prefab": "Gem",
+      "pos": [-10.5, 3.5, -37]
+    },
+    "spring1": {
+      "prefab": "Spring",
+      "pos": [-6, 2.52, -42.2]
+    },
+    "g11": {
+      "prefab": "Gem",
+      "pos": [-6, 7, -43.5]
+    },
+    "g12": {
+      "prefab": "Gem",
+      "pos": [-6, 10, -45]
+    },
+    "high": {
+      "name": "High island",
+      "prefab": "Island",
+      "pos": [-6, 8.5, -54],
+      "rot": [0, 200, 0]
+    },
+    "tree5": {
+      "prefab": "Tree",
+      "pos": [-9.8, 8.5, -56.5],
+      "rot": [0, 80, 0]
+    },
+    "tree6": {
+      "prefab": "Tree",
+      "pos": [-10.2, 8.5, -52],
+      "rot": [0, 160, 0],
+      "scale": [0.7, 0.7, 0.7]
+    },
+    "slime3": {
+      "prefab": "Slime",
+      "pos": [-6, 8.7, -55]
+    },
+    "check2": {
+      "prefab": "Checkpoint",
+      "pos": [-4, 8.5, -49.8]
+    },
+    "g13": {
+      "prefab": "Gem",
+      "pos": [-6, 9.5, -54]
+    },
+    "g14": {
+      "prefab": "Gem",
+      "pos": [-2.5, 9.5, -56]
+    },
+    "mover2": {
+      "name": "Lift",
+      "prefab": "Platform",
+      "pos": [4.4, 8.6, -56],
+      "scripts": { "Mover": { "by": [0, 6.4, 0], "seconds": 3 } }
+    },
+    "g15": {
+      "prefab": "Gem",
+      "pos": [4.4, 17, -56]
+    },
+    "small3": {
+      "prefab": "SmallIsland",
+      "pos": [11, 15, -58],
+      "rot": [0, 40, 0]
+    },
+    "g16": {
+      "prefab": "Gem",
+      "pos": [11, 16.1, -58]
+    },
+    "small4": {
+      "prefab": "SmallIsland",
+      "pos": [18, 16.4, -54.5],
+      "rot": [0, 210, 0]
+    },
+    "g17": {
+      "prefab": "Gem",
+      "pos": [18, 17.5, -54.5]
+    },
+    "end": {
+      "name": "Goal island",
+      "prefab": "Island",
+      "pos": [29, 17, -60],
+      "rot": [0, 130, 0]
+    },
+    "slime4": {
+      "prefab": "Slime",
+      "pos": [28, 17.2, -58]
+    },
+    "g18": {
+      "prefab": "Gem",
+      "pos": [25, 18, -58]
+    },
+    "tree7": {
+      "prefab": "Tree",
+      "pos": [32.5, 17, -56.5]
+    },
+    "tree8": {
+      "prefab": "Tree",
+      "pos": [27, 17, -64.8],
+      "rot": [0, 120, 0],
+      "scale": [1.2, 1.2, 1.2]
+    },
+    "goal": {
+      "prefab": "Goal",
+      "pos": [31.5, 17, -62],
+      "scale": [1.4, 1.4, 1.4]
+    },
+    "dust": {
+      "name": "Drifting pollen",
+      "pos": [0, 4, -25],
+      "components": {
+        "particles": {
+          "rate": 14,
+          "life": 9,
+          "speed": 0.5,
+          "spread": 180,
+          "area": [50, 14, 80],
+          "size": 0.09,
+          "sizeEnd": 0.05,
+          "color": "#fff6c8",
+          "colorEnd": "#fff6c8",
+          "opacity": 0.7,
+          "additive": false
+        }
+      }
+    }
+  }
+}
