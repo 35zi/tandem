@@ -3,7 +3,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
 
 const $ = q => document.querySelector(q), copy = v => (v === undefined ? undefined : structuredClone(v)), DEG = 180 / Math.PI, round = v => +(+v).toFixed(3);
-const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') n.className = v; else if (k in n) n[k] = v; else n.setAttribute(k, v); } n.append(...kids.filter(x => x != null)); return n; };
+const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') n.className = v; else if (k in n) n[k] = v; else n.setAttribute(k, v); } n.append(...kids.filter(x => x != null && x !== false && x !== '')); return n; };
 async function api(what, body) { const r = await fetch('/api/' + what, { method: 'POST', headers: { 'X-Tandem': '1' }, body: body instanceof Blob ? body : JSON.stringify(body || {}) }), d = await r.json(); if (!r.ok) throw new Error(d.error || r.statusText); return d; }
 
 // ---------------------------------------------------------------- console
