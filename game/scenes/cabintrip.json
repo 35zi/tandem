@@ -19,7 +19,7 @@
     },
     "camera": {
       "name": "Camera",
-      "pos": [0, 6.022, 12],
+      "pos": [-4.059, 4.14, 9.574],
       "rot": [-18, 0, 0],
       "components": { "camera": {} },
       "scripts": { "FollowCamera": {} }
