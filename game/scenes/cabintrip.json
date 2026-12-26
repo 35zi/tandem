@@ -35,7 +35,7 @@
     },
     "sphere": {
       "name": "Sphere",
-      "pos": [2.923, 1.534, -0.652],
+      "pos": [0.644, 2.227, -2.062],
       "components": { "mesh": { "shape": "sphere" }, "body": { "type": "dynamic" } }
     },
     "floor_2": {
