@@ -1,0 +1,16 @@
+class creature
+origin 0,0,0
+part Cloth
+blob k .12 res .1 tris 7000
+  box 1.06 .95 2.7 round .32 at 1.25,.62,-.35 col red
+  limb 1.25,1.0,.3 1.25,2.9,.02 .66 .74 col red
+  box 1.3 1.2 .5 round .2 at 1.25,2.0,-.55 col green k .1
+  ball .74,.24,.74 at 1.25,3.0,.0 col blue k .06
+  for i 2
+    box 1.3 .16 .2 round .06 at 1.25,(1.75+i*.62),-.84 col blue k .03
+    box 1.22 .16 .22 round .06 at 1.25,(1.02),(-.75-i*.45) col blue k .03
+  end
+end
+part Sole
+box 1.0 .3 3.05 bevel .08 at 1.25,.12,-.35 col #17171a
+box .8 .24 .4 bevel .06 at 1.25,.26,-1.85 col #17171a

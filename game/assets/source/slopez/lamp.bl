@@ -1,0 +1,10 @@
+class building
+origin 0,0,0
+part Steel
+cyl .12 7 .08 segs 12 at 0,3.5,0 col #30353b
+box 1.7 .1 .1 bevel .03 at 0,7,0 col #30353b
+box .6 .3 .4 bevel .06 rot 28,0,0 at .6,7.05,-.1 mirror x col #30353b
+part Glow
+box .5 .22 .05 rot 28,0,0 at .6,6.98,-.32 mirror x col #ffe9b8
+part Snow
+ball .4,.12,.3 at .6,7.25,-.05 mirror x col snow

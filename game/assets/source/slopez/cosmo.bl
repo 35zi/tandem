@@ -1,0 +1,14 @@
+class creature
+origin 0,0,0
+symmetric x
+ao .2 .3
+part Cloth
+blob k .1 res .12 tris 9000 sym
+  ball 1.32,1.35,1.36 at 0,16.95,.1 col red
+  ball 1.02,.9,.8 at 0,17.0,-.85 sub k .08 col red
+  ball 1.18,.3,1.16 at 0,15.75,.1 col green k .06
+  ball .3,.42,.42 at 1.28,16.95,.15 mirror x col green k .05
+  limb 1.35,17.2,.2 1.4,18.5,.3 .06 .04 col blue k .03
+end
+part Lens
+ball 1.12,1.05,1.12 segs 40 sides 26 at 0,16.98,-.12 col white

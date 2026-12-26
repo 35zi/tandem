@@ -1,0 +1,1 @@
+{ "environment": { "sky": "gradient", "top": "#2a4a93", "horizon": "#ffc3a0", "sunHeight": 17, "fogColor": "#e6bfae" }, "entities": { "slopez": { "name": "SlopeZ", "scripts": { "SlopeZ": {} } } } }

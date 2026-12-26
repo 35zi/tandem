@@ -1,0 +1,14 @@
+class creature
+origin 0,0,0
+symmetric x
+part Frame
+blob k .12 res .06 tris 5000 sym
+  ball .83,.47,.36 at 0,16.82,-.66 col red
+  ball .3,.2,.3 at 0,16.4,-.78 sub k .12 col red
+  box .3 .42 .3 round .1 at .82,16.82,-.42 mirror x col green k .05
+end
+part Lens
+blob k .1 res .06 tris 5000 sym
+  ball .76,.4,.4 at 0,16.84,-.735 col white
+  ball .26,.17,.4 at 0,16.42,-.98 sub k .12 col white
+end

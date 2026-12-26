@@ -4,9 +4,9 @@ const CSS = `
 .tg-ui>.slot{position:absolute;display:flex;flex-direction:column;gap:10px;padding:24px;max-width:80%}
 .tg-ui>.slot>*{pointer-events:auto}
 .tg-text{text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35);white-space:pre-wrap;font-variant-numeric:tabular-nums}
-.tg-ui button{font:800 22px/1 "Segoe UI Variable Display","Segoe UI",sans-serif;color:#141414;background:#fff;border:0;border-bottom:4px solid #b9b9b9;border-radius:8px;padding:15px 28px;cursor:pointer}
-.tg-ui button:hover{background:#ffe27a;border-color:#cf9d1e}.tg-ui button:active{transform:translateY(3px);border-bottom-width:1px;margin-bottom:3px}
-.tg-ui button:focus-visible{outline:3px solid #ffe27a;outline-offset:3px}
+:where(.tg-ui button){font:800 22px/1 "Segoe UI Variable Display","Segoe UI",sans-serif;color:#141414;background:#fff;border:0;border-bottom:4px solid #b9b9b9;border-radius:8px;padding:15px 28px;cursor:pointer}
+:where(.tg-ui button:hover){background:#ffe27a;border-color:#cf9d1e}:where(.tg-ui button:active){transform:translateY(3px);border-bottom-width:1px;margin-bottom:3px}
+:where(.tg-ui button:focus-visible){outline:3px solid #ffe27a;outline-offset:3px}
 .tg-bar{width:260px}.tg-bar i{display:block;height:16px;background:rgba(0,0,0,.55);border:2px solid #000;border-radius:5px;overflow:hidden}.tg-bar b{display:block;height:100%;transition:width .18s}
 .tg-bar span{font-size:15px}
 .tg-toast{animation:tgpop .25s cubic-bezier(.2,1.6,.4,1)}@keyframes tgpop{from{transform:scale(.6);opacity:0}}

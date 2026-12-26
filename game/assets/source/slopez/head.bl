@@ -1,0 +1,29 @@
+class creature
+origin 0,0,0
+symmetric x
+ao .15 .4
+part Skin
+blob k .3 res .085 tris 9000 sym
+  ball .78,.92,.92 at 0,16.95,.06 col red
+  ball .68,.72,.72 at 0,16.4,-.12 col red
+  ball .4,.3,.32 at 0,15.93,-.44 col red k .3
+  limb 0,14.6,.14 0,15.9,.12 .46 .45 col red k .25
+  ball .3,.2,.2 at .36,16.38,-.62 mirror x col red k .22
+  limb 0,16.78,-.8 0,16.44,-.95 .09 .125 col red k .12
+  ball .09 at .11,16.38,-.92 mirror x col red k .08
+  ball .5,.12,.15 at 0,17.02,-.7 col red k .25
+  ball .25,.045,.09 at 0,16.13,-.79 col green k .05
+  ball .2,.055,.09 at 0,16.045,-.78 col green k .05
+  ball .24,.018,.12 at 0,16.09,-.87 sub k .03 col green
+  ball .1,.26,.17 at .78,16.6,.12 rot 0,12,0 mirror x col red k .06
+  ball .06,.15,.08 at .86,16.62,.06 mirror x sub k .04 col red
+end
+part Hair
+blob k .16 res .11 tris 5000 sym
+  ball .86,.86,.98 at 0,17.12,.12 col red
+  ball .8,.75,.5 at 0,16.4,.62 col red
+  limb .72,16.95,-.1 .74,16.3,.05 .17 .1 mirror x col red
+  for i 6
+    limb (-.6+i*.24),16.3,.85 (-.7+i*.28),(15.55-.12*sin(i*70)),.98 .2 .07 col red k .08
+  end
+end

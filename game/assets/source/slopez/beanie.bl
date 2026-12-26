@@ -1,0 +1,17 @@
+class creature
+origin 0,0,0
+symmetric x
+ao .2 .3
+part Cloth
+blob k .1 res .1 tris 8000 sym
+  ball .95,1.0,1.03 at 0,17.35,.16 col red
+  ball .7,.5,.75 at 0,18.1,.35 col red k .3
+  ball 1.0,.3,1.09 rot -13,0,0 at 0,17.08,.1 col green k .05
+  box 3 1.4 3 round .1 rot -13,0,0 at 0,16.18,.1 sub k .06 col green
+end
+part Pom
+blob k .02 res .075 tris 6000 sym
+  for i 34
+    ball .15 at (.3*sin(i*137.5)*sqrt(1-((i+.5)/17-1)*((i+.5)/17-1))),(18.75+.3*((i+.5)/17-1)),(.42+.3*cos(i*137.5)*sqrt(1-((i+.5)/17-1)*((i+.5)/17-1))) col blue
+  end
+end

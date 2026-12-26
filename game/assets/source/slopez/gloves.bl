@@ -1,0 +1,14 @@
+class creature
+origin 0,0,0
+part Cloth
+blob k .14 res .1 tris 5000
+  limb 5.2,10.12,.06 5.75,9.42,0 .52 .5 col red
+  limb 5.75,9.42,0 6.1,8.95,-.1 .5 .44 col red
+  limb 6.02,9.3,-.3 6.38,8.6,-.42 .2 .17 col red
+  limb 6.12,9.2,-.08 6.5,8.45,-.2 .21 .18 col red
+  limb 6.1,9.12,.16 6.44,8.42,.06 .2 .17 col red
+  limb 6.0,9.05,.36 6.28,8.5,.3 .17 .14 col red
+  limb 5.62,9.5,-.36 5.95,8.98,-.74 .2 .16 col red
+  ball .6,.34,.6 rot 0,0,42 at 5.12,10.2,.06 col green k .06
+  ball .62,.12,.62 rot 0,0,42 at 5.42,9.82,.05 col blue k .05
+end

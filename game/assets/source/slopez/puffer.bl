@@ -1,0 +1,23 @@
+// fat boxy puffer
+class creature
+origin 0,0,0
+symmetric x
+ao .3 .5
+part Cloth
+blob k .1 res .2 tris 9500 sym
+  for i 6
+    ball 2.45,.66,1.72 at 0,(8.05+i*1.03),.1 col red
+  end
+  ball 2.2,.66,1.5 at 0,14.0,.12 col green k .25
+  ball 1.6,.6,1.15 at 0,14.55,.12 col green k .3
+  for i 6
+    let t (i/5)
+    ball (1.0+.1*t),.78,(1.05+.03*t) rot 0,0,40 at lerp(2.0,4.6,t),lerp(13.55,10.5,t),.1 mirror x col red k .08
+  end
+  ball .72,.36,.7 rot 0,0,42 at 5.15,9.98,.06 mirror x col blue k .06
+  ball 1.2,.52,1.12 at 0,15.0,.1 col green k .08
+  ball 1.14,.5,1.06 at 0,15.65,.08 col green k .08
+  ball 2.2,.34,1.5 at 0,7.35,.1 col blue k .08
+  ball .72,1.0,.68 at 0,16.0,-.02 sub k .1 col green
+  ball 1.85,1.0,1.2 at 0,6.7,.1 sub k .1 col blue
+end

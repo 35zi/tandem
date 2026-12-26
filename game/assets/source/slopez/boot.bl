@@ -1,0 +1,19 @@
+class creature
+origin 0,0,0
+part Cloth
+blob k .22 res .11 tris 6000
+  limb 1.24,.62,.35 1.27,.55,-1.25 .58 .5 col red
+  limb 1.24,.9,.3 1.24,2.6,.22 .66 .68 col red
+  ball .72,.3,.72 at 1.24,2.75,.2 col green k .08
+  box 1.16 .5 1.1 round .25 at 1.27,.62,-1.2 col green k .08
+  ball .4,.95,.3 at 1.25,1.75,-.42 col green k .1
+  limb .62,1.55,.1 1.25,1.62,-.62 .1 .1 col blue k .04
+  limb 1.86,1.55,.1 1.25,1.62,-.62 .1 .1 col blue k .04
+  limb .62,2.25,.1 1.25,2.32,-.55 .1 .1 col blue k .04
+  limb 1.86,2.25,.1 1.25,2.32,-.55 .1 .1 col blue k .04
+end
+part Sole
+blob k .12 res .13 tris 2500
+  box 1.2 .32 1.5 round .13 at 1.24,.16,.2 col #1a1a1d
+  box 1.14 .3 1.6 round .13 at 1.27,.16,-1.0 col #1a1a1d
+end

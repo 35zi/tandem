@@ -1,0 +1,9 @@
+// Small pictures of every skin for the locker, taken with a second hidden camera.
+import { THREE } from 'tandem';
+import { Character } from './character.js';
+import { SKINS } from './skins.js';
+import { idle } from './poses.js';
+export function* portraits(out) {
+  const cv = document.createElement('canvas'), r = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(260, 330, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.95; const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 260 / 330, 0.1, 30), pm = new THREE.PMREMGenerator(r), es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(5, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 p; void main(){ float y = normalize(p).y; gl_FragColor = vec4(mix(vec3(.55, .6, .7), vec3(1.1, 1.2, 1.4), smoothstep(-.3, .6, y)) + 3. * smoothstep(.93, .97, dot(normalize(p), normalize(vec3(-.6, .6, -.6)))), 1.); }' }))); const rt = pm.fromScene(es, 0.02); sc.environment = rt.texture; sc.environmentIntensity = 0.55; const k = new THREE.DirectionalLight('#fff4e4', 2.6), b = new THREE.DirectionalLight('#8fc2ff', 2.2); k.position.set(-2, 3, -4); b.position.set(3, 2, 3); sc.add(k, b); cam.position.set(-0.75, 1.42, -3.35); cam.lookAt(0, 1.17, 0); let c;
+  try { for (const s of SKINS) { if (out[s.id]) continue; if (!c) c = new Character(s, 'board'); else c.dress(s, 'board'); sc.add(c.group); idle(c, 0.4, 'board'); c.snap(); for (let i = 0; i < 3; i++) c.update(1 / 60, new THREE.Vector3(0.6, 0, 0)); c.gearObj.forEach(o => (o.visible = false)); r.render(sc, cam); out[s.id] = cv.toDataURL('image/webp', 0.9); yield s.id; } } finally { c?.dispose(); rt.dispose(); pm.dispose(); r.dispose(); r.forceContextLoss(); }
+}

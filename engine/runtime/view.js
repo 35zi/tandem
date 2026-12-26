@@ -69,7 +69,7 @@ const domeMaterial = () => new THREE.ShaderMaterial({ side: THREE.BackSide, dept
     void main(){
       vec3 v = normalize(d); float y = v.y; vec3 c = y > 0. ? mix(horizon, top, pow(smoothstep(0., .75, y), .62)) : mix(horizon, ground, smoothstep(0., .22, -y));
       float s = max(0., dot(v, sun)); c += sunColor * (pow(s, 8.) * .1 + pow(s, 90.) * .28) * smoothstep(-.12, .08, sun.y);
-      if (stars > 0. && y > 0.) { vec3 g = floor(v * 190.); float k = h(g.xy + g.z * 17.3); c += step(.9965, k) * stars * smoothstep(0., .3, y) * (.6 + .4 * sin(time * 2. + k * 9e3)) * 1.6; }
+      if (stars > 0. && y > 0.) { vec3 q = v * 85., g = floor(q), w = fract(g * vec3(.1031, .1030, .0973)); w += dot(w, w.yxz + 33.33); w = fract((w.xxy + w.yxx) * w.zyx); float k = fract((w.x + w.y) * w.z * 7.3), r = length(fract(q) - .25 - w * .5); c += step(.9, k) * smoothstep(.10 + .12 * w.y * w.y, .02, r) * stars * smoothstep(0., .25, y) * (.35 + 1.5 * w.x * w.x) * (.75 + .25 * sin(time * 2. + w.z * 60.)) * mix(vec3(.75, .85, 1.), vec3(1., .93, .82), w.y); }
       c += sunColor * smoothstep(.9992, .9996, s) * 9. * disc * step(0., y);
       if (clouds > 0. && y > .015) { vec2 p = v.xz / (y + .16) * 1.35 + time * .006; float f = fb(p + fb(p * 1.7) * .35), k = smoothstep(1. - clouds * .78, 1.12 - clouds * .55, f + .22) * smoothstep(.015, .2, y);
         float lit = clamp((f - fb(p + sun.xz * .22)) * 2.6 + .62, 0., 1.); c = mix(c, mix(mix(horizon, top, .35) * .8, vec3(1.) * (.55 + max(0., sun.y)) + sunColor * .35, lit), k * .92); }

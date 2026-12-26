@@ -3,6 +3,7 @@
 A 3D game engine and editor that two people build a game in together, each with their own Claude. **The other person and their Claude are changing the same project right now.**
 
 - `game/` is the game. Work here. `engine/` and `host/` are the engine: change them only when the task needs it.
+- The game now is **SlopeZ** (scene `slopez`). Read `docs/SLOPEZ.md` before changing it. The scene `main` is the old sample, Sky Hop.
 - Component settings: `./tandem.cmd components`. Script functions: `docs/SCRIPTING.md`. Commands: `./tandem.cmd help`. Do not guess names, look them up.
 
 ## Working loop

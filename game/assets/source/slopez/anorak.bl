@@ -1,0 +1,26 @@
+// wide shell anorak with colour-block yoke
+class creature
+origin 0,0,0
+symmetric x
+ao .3 .7
+part Cloth
+blob k .45 res .19 tris 9500 sym
+  for i 10
+    let y (13.3-i*.76)
+    if y>10.6
+      ball (2.2+.045*i),1.35,(1.45+.045*i) at 0,(y),.1 col green k .4
+    else
+      ball (2.2+.045*i),1.35,(1.45+.045*i) at 0,(y),.1 col red k .16
+    end
+  end
+  ball 2.0,.8,1.35 at 0,14.3,.14 col green k .5
+  limb 1.75,13.95,.12 3.35,12.0,.12 1.06 1.16 mirror x col green k .32
+  limb 3.35,12.0,.12 4.8,10.3,.08 1.18 1.02 mirror x col red k .16
+  ball .8,.36,.76 rot 0,0,42 at 5.15,9.98,.06 mirror x col blue k .06
+  ball 1.25,.95,1.1 at 0,15.1,.1 col green k .25
+  ball 1.3,.95,.7 at 0,14.85,1.3 col green k .22
+  box 2.9 1.5 .4 round .18 at 0,10.9,-1.7 col red k .07
+  box 3.0 .3 .5 round .13 at 0,11.65,-1.72 col blue k .04
+  ball .74,1.0,.66 at 0,15.8,-.05 sub k .12 col green
+  ball 2.15,1.4,1.4 at 0,4.9,.1 sub k .1 col blue
+end

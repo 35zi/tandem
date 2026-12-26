@@ -1,0 +1,16 @@
+// very baggy trousers that stack over the boots
+class creature
+origin 0,0,0
+symmetric x
+ao .3 .6
+part Cloth
+blob k .22 res .19 tris 9500 sym
+  ball 1.75,1.1,1.25 at 0,9.6,.08 col red k .4
+  limb .95,8.9,.08 1.5,5.1,-.02 1.08 1.24 mirror x col red
+  limb 1.5,5.1,-.02 1.78,1.7,.12 1.24 1.32 mirror x col red
+  ball 1.36,.62,1.4 at 1.78,2.0,.12 mirror x col red k .12
+  ball 1.42,.6,1.48 at 1.8,1.05,.1 mirror x col red k .1
+  box .4 1.7 1.6 round .18 at 2.48,5.5,.05 mirror x col green k .08
+  box .46 .42 1.68 round .14 at 2.42,6.35,.05 mirror x col blue k .05
+  ball 1.12,.9,1.15 at 1.84,.35,.1 mirror x sub k .08 col blue
+end
