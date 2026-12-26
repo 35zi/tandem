@@ -14,7 +14,7 @@
   "entities": {
     "floor": {
       "name": "Baseplate",
-      "pos": [-0.185, -0.5, 0],
+      "pos": [0.232, 0.472, -0.247],
       "components": { "mesh": { "size": [100, 1, 100], "material": "grid" }, "body": {} }
     },
     "camera": {
@@ -30,7 +30,7 @@
     },
     "ramp": {
       "name": "Ramp",
-      "pos": [0, 1.547, 0],
+      "pos": [0, 1.497, 0],
       "components": { "mesh": { "shape": "wedge", "size": [2, 1, 3] }, "body": {} }
     }
   }
