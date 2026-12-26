@@ -26,7 +26,7 @@
     },
     "player": {
       "prefab": "Player",
-      "pos": [0, 1.971, 3]
+      "pos": [0, 0.778, 3]
     },
     "ramp": {
       "name": "Ramp",
