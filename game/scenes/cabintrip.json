@@ -41,7 +41,7 @@
     "sphere": {
       "name": "Sphere",
       "pos": [2.923, 1.534, -0.652],
-      "components": { "mesh": { "shape": "sphere" }, "body": {} }
+      "components": { "mesh": { "shape": "sphere" }, "body": { "type": "dynamic" } }
     }
   }
 }
