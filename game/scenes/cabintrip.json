@@ -30,7 +30,7 @@
     },
     "ramp": {
       "name": "Ramp",
-      "pos": [0.522, 1.497, 0],
+      "pos": [0.522, 1.584, -0.213],
       "components": { "mesh": { "shape": "wedge", "size": [2, 1, 3], "flat": false }, "body": {} }
     },
     "sphere": {
