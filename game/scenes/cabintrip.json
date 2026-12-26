@@ -14,7 +14,7 @@
   "entities": {
     "floor": {
       "name": "Baseplate",
-      "pos": [0, -0.5, 0],
+      "pos": [-0.185, -0.5, 0],
       "components": { "mesh": { "size": [100, 1, 100], "material": "grid" }, "body": {} }
     },
     "camera": {
