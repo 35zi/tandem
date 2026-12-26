@@ -40,7 +40,7 @@ export const COMPONENTS = {
     size: n(200, 10, 2000, 10), height: n(18, 0, 400, 1), detail: n(128, 16, 256, 8, 'Squares along each side'), seed: n(1, 1, 9999, 1), scale: n(60, 4, 600, 1, 'Width of the hills'), rough: n(5, 1, 7, 1), flat: n(0, 0, 500, 1, 'Radius of level ground in the middle'), island: b(false, 'Edges sink below zero'), 
     low: c('#d8c58a'), mid: c('#5f9a3c'), high: c('#8b8378'), peak: c('#f2f5f7') } },
   water: { label: 'Water', about: 'A moving water surface. Not solid.', fields: {
-    size: n(400, 1, 5000, 1), color: c('#1d7f9c'), deep: c('#08344a'), waves: n(0.25, 0, 5, 0.05), speed: n(1, 0, 5, 0.05), opacity: n(0.88, 0, 1, 0.01) } },
+    size: n(1500, 1, 8000, 1), color: c('#1d7f9c'), deep: c('#08344a'), waves: n(0.25, 0, 5, 0.05), speed: n(1, 0, 5, 0.05), opacity: n(0.88, 0, 1, 0.01) } },
   scatter: { label: 'Scatter', about: 'Many copies on the ground, drawn in one go: grass, trees, rocks.', fields: {
     kind: e('grass', ['grass', 'model', 'mesh']), src: a('model', 'For kind = model'), shape: e('crystal', ['box', 'sphere', 'cone', 'crystal'], 'For kind = mesh'), count: n(2000, 1, 60000, 1), area: v([40, 0, 40]), round: b(false, 'Circle instead of square'), clear: n(0, 0, 500, 0.5, 'Empty radius in the middle'), seed: n(1, 1, 9999, 1),
     min: n(0.7, 0.01, 50, 0.01), max: n(1.3, 0.01, 50, 0.01), color: c('#6fae3f'), color2: c('#3f7d2a'), wind: n(0.3, 0, 3, 0.05), on: ref('Ground to stand on, for example the terrain'), maxSlope: n(35, 0, 90, 1), minY: n(-1000, -1000, 1000, 0.5), shadow: b(false) } },

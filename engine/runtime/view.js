@@ -35,7 +35,7 @@ class WorldPass extends Pass {
       varying vec2 vUv; uniform sampler2D tColor, tAO, tDepth; uniform vec2 px; uniform float ao, sat, con, vig, near, far;
       float lin(vec2 u){ float z = texture2D(tDepth, u).x; return near * far / (far - z * (far - near)); }
       void main(){
-        vec3 c = min(texture2D(tColor, vUv).rgb, vec3(60.));
+        vec3 c = min(texture2D(tColor, vUv).rgb, vec3(9.));
         if (ao > 0.) {
           float d = lin(vUv), s = 0., w = 0.;
           for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) { vec2 u = vUv + (vec2(x, y) + .5) * px; float k = 1. / (1e-3 + abs(lin(u) - d) / d * 40. + .05); s += texture2D(tAO, u).r * k; w += k; }

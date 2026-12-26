@@ -19,7 +19,7 @@ const edge = (d, w) => clamp(d / w);
 const RECIPES = {
   grid: { color: '#b9bcc2', rough: 0.85, bump: 1, f: (u, v) => { const g = k => Math.min(Math.abs(((u * k) % 1) - 0.5), Math.abs(((v * k) % 1) - 0.5)); const big = Math.min(u, 1 - u, v, 1 - v) < 0.008, small = 0.5 - Math.max(Math.abs((u * 4 % 1) - 0.5), Math.abs((v * 4 % 1) - 0.5)) < 0.012; return [0.5, big ? 0.55 : small ? 0.8 : 0.93]; } },
   checker: { color: '#d0d0d0', rough: 0.8, bump: 1, f: (u, v) => [0.5, (Math.floor(u * 2) + Math.floor(v * 2)) % 2 ? 0.95 : 0.62] },
-  grass: { color: '#6a9c3f', rough: 0.95, bump: 5, f: (u, v) => { const blades = fbm(u * 128, v * 32, 3, 3, 32) * 0.5 + fbm(u * 32, v * 128, 8, 3, 32) * 0.5, patch = T(u, v, 4, 5); return [blades, 0.55 + blades * 0.5 + (patch - 0.5) * 0.5]; } },
+  grass: { color: '#6a9c3f', rough: 0.95, bump: 3, f: (u, v) => { const blades = T(u, v, 40, 3, 4), patch = T(u, v, 4, 5); return [blades, 0.55 + blades * 0.5 + (patch - 0.5) * 0.5]; } },
   dirt: { color: '#80593c', rough: 0.95, bump: 6, f: (u, v) => { const h = T(u, v, 8, 2, 6), [d] = cell(u, v, 22, 4); const peb = clamp(1 - d * 2.6); return [h * 0.7 + peb * 0.5, 0.6 + h * 0.6 + peb * 0.16]; } },
   sand: { color: '#e2c88f', rough: 0.95, bump: 2.5, f: (u, v) => { const w = Math.sin((v * 14 + T(u, v, 4, 3) * 3) * 6.283) * 0.5 + 0.5, g = noise2(u * 256, v * 256, 7, 256); return [w * 0.6 + g * 0.18, 0.84 + w * 0.1 + g * 0.09]; } },
   rock: { color: '#8a8782', rough: 0.88, bump: 9, f: (u, v) => { const w = T(u, v, 6, 9) * 0.12, [a, b] = cell((u + w) % 1, (v + w) % 1, 5, 3), crack = edge(b - a, 0.14), h = T(u, v, 8, 1, 6); return [h * 0.65 + crack * 0.35, 0.5 + h * 0.55 + crack * 0.14]; } },
