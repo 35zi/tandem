@@ -10,7 +10,7 @@
     "fogStart": 70,
     "fogEnd": 260,
     "shadowRange": 45,
-    "gravity": 0
+    "gravity": 9
   },
   "entities": {
     "manager": {
