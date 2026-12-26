@@ -2,7 +2,8 @@
 rem Double-click to open Tandem. Builds the small program the first time and puts a shortcut on the desktop.
 setlocal
 cd /d "%~dp0"
-if not exist bin\Tandem.exe (
+if not exist bin\WebView2Loader.dll (
+  if exist bin\tandem-cli.exe bin\tandem-cli.exe quit >nul 2>nul && ping -n 3 127.0.0.1 >nul
   echo Getting Tandem ready...
   call host\build.cmd || (pause & exit /b 1)
 )
