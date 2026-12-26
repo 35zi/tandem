@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+game/**/*.json merge=tandem
+*.glb binary
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.ogg binary
+*.wav binary
+engine/lib/** -diff linguist-vendored

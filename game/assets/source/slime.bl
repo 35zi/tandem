@@ -1,0 +1,12 @@
+class creature
+origin bottom
+symmetric x
+ao .25
+blob k .25 tris 1800 sym
+  ball .62,.5,.6 at 0,.45,0 col #a34fd6
+  ball .7,.2,.68 at 0,.16,0 col #8a3cc0
+  ball .2,.22,.2 at 0,.95,0 col #b76be6
+end
+ball .11,.15,.07 at .2,.56,-.54 col white mirror x
+ball .05,.08,.04 at .19,.54,-.6 col #1a1020 mirror x
+box .24 .06 .08 bevel .02 rot 0,0,18 at .22,.75,-.53 col #4d1c70 mirror x

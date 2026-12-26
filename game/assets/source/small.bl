@@ -1,0 +1,5 @@
+class creature
+origin 0,0,0
+ao .25 1
+lathe .2,-3 .8,-2.6 1.3,-1.8 2.2,-1.1 2.45,-.7 2.35,-.55 segs 18 col #8b7a68 grad #a8937c split 1 noise .2 .9 7 flat
+lathe 2.4,-.6 2.85,-.5 2.95,-.22 2.85,-.05 2.6,0 0,0 segs 30 col #6fb040 noise .07 1.1 2

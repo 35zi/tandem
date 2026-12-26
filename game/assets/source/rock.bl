@@ -1,0 +1,5 @@
+class rock
+origin bottom
+ao .3
+rock 1,.75,.85 3 2 at 0,.45,0 col #8f8c88 flat
+rock .5,.4,.45 8 1 at .95,.22,.35 col #9d9a95 flat

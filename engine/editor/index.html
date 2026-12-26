@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tandem</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230b0b0c'/><circle cx='11' cy='16' r='7' fill='%23ffc93c'/><circle cx='21' cy='16' r='7' fill='none' stroke='%23fff' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="/engine/editor/editor.css">
+<script type="importmap">{"imports":{"three":"/engine/lib/three.module.js","three/addons/":"/engine/lib/addons/","rapier":"/engine/lib/rapier.mjs","tandem":"/engine/runtime/index.js"}}</script>
+<header id="bar">
+  <div class="grp"><b id="proj">Tandem</b><select id="scenes" title="Scene"></select></div>
+  <div class="grp" id="tools">
+    <button data-tool="select" title="Select (Q)">Select</button><button data-tool="translate" title="Move (W)">Move</button><button data-tool="rotate" title="Rotate (E)">Rotate</button><button data-tool="scale" title="Scale (R)">Scale</button>
+    <button id="space" title="Move along the world or the object (X)">World</button><label class="snap" title="Snap to steps (hold Ctrl to flip)"><input type="checkbox" id="snap">Snap <input id="snapv" type="number" value="0.5" min="0.01" step="0.25"></label>
+  </div>
+  <div class="grp mid"><button id="play" title="Play / stop (F5)"></button><button id="pause" title="Pause (F6)" disabled>Pause</button><button id="window" title="Play in its own window">Window</button></div>
+  <div class="grp end"><span id="stats"></span><select id="quality" title="Graphics"><option value="auto">Auto</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select><button id="export" title="Make a finished game you can share">Export</button><button id="sync"><i></i><span>Work together</span></button></div>
+</header>
+<aside id="left"><div class="head"><input id="find" type="search" placeholder="Search objects" aria-label="Search objects"><button id="add">Add</button></div><div id="tree" tabindex="0"></div></aside>
+<main id="view"><canvas id="canvas" tabindex="0"></canvas><div id="hud"></div><div id="note" hidden></div></main>
+<aside id="right"><div id="insp"></div></aside>
+<section id="bottom"><nav><button data-tab="files">Files</button><button data-tab="console">Console <i id="errs"></i></button><button data-tab="activity">Activity</button><span class="sp"></span><span id="tabtools"></span></nav><div id="tab"></div></section>
+<div class="split v" data-var="--l" data-dir="1"></div><div class="split v" data-var="--r" data-dir="-1"></div><div class="split h" data-var="--b" data-dir="-1"></div>
+<input type="file" id="file" multiple hidden>
+<script type="module" src="/engine/editor/editor.js"></script>
+</html>

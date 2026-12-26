@@ -1,0 +1,6 @@
+{"entities":{"root":{"name":"Player","tags":["player"],"components":{"character":{"height":1.5,"radius":0.38}},"scripts":{"Player":{}}},
+"body":{"name":"Body","parent":"root","components":{"model":{"src":"body.glb"}}},
+"fl":{"name":"Foot L","parent":"root","pos":[-0.18,0.08,0],"components":{"model":{"src":"foot.glb"}}},
+"fr":{"name":"Foot R","parent":"root","pos":[0.18,0.08,0],"components":{"model":{"src":"foot.glb"}}},
+"hl":{"name":"Hand L","parent":"root","pos":[-0.5,0.62,-0.05],"components":{"model":{"src":"hand.glb"}}},
+"hr":{"name":"Hand R","parent":"root","pos":[0.5,0.62,-0.05],"components":{"model":{"src":"hand.glb"}}}}}

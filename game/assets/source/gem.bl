@@ -1,0 +1,4 @@
+class small
+origin center
+symmetric x
+lathe 0,-.5 .34,.12 .24,.34 0,.34 segs 6 col #ffffff flat

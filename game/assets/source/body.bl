@@ -1,0 +1,18 @@
+class creature
+origin 0,0,0
+symmetric x
+ao .2
+blob k .18 tris 2600 sym
+  ball .42,.44,.38 at 0,.62,0 col #f4a62a
+  ball .36,.34,.33 at 0,1.12,-.02 col #f4a62a
+  ball .3,.3,.12 at 0,.58,-.3 col #fff0cf paint
+  ball .26,.2,.12 at 0,1.03,-.3 col #fff0cf paint
+end
+cone .13 .34 .02 rot 0,0,-16 at .2,1.5,.02 col #f4a62a mirror x
+cone .07 .2 .01 rot 0,0,-16 at .2,1.48,-.06 col #4a2d1a mirror x
+ball .055,.085,.04 at .14,1.17,-.33 col #1c1512 mirror x
+ball .018 at .125,1.2,-.368 col white mirror x
+ball .05,.035,.04 at 0,1.07,-.36 col #3a2118
+tube .1,.15,.12,.02 0,.42,.34 0,.5,.66 0,.8,.86 0,1.08,.84 round 3 col #f4a62a
+ball .1,.13,.1 at 0,1.06,.84 col #fff0cf
+ring .335 .07 scale 1,.8,.96 at 0,.88,0 col #d8402f

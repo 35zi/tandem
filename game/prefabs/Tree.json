@@ -1,0 +1,1 @@
+{"entities":{"root":{"name":"Tree","components":{"model":{"src":"tree.glb"}}},"trunk":{"name":"Trunk","parent":"root","pos":[0,1.4,0],"components":{"mesh":{"shape":"cylinder","size":[0.5,2.8,0.5],"opacity":0,"shadow":false},"body":{}}}}}

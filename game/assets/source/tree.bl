@@ -1,0 +1,12 @@
+class tree
+origin bottom
+ao .3
+tube .3,.22,.16,.1 0,0,0 .1,1.1,0 -.06,2.2,.05 .05,3.2,0 round 3 col #7a5236
+tube .13,.07 0,1.7,0 .75,2.5,.2 col #7a5236
+blob k .55 tris 1500
+  ball 1.25 at 0,3.6,0 col #58a03c
+  ball .95 at .95,3.1,.3 col #64ad44
+  ball .9 at -.85,3.2,-.3 col #4f9436
+  ball .85 at .1,3.3,-.95 col #58a03c
+  ball .8 at .1,4.5,.1 col #74bd4e
+end

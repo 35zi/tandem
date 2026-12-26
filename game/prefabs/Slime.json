@@ -1,0 +1,1 @@
+{"entities":{"root":{"name":"Slime","tags":["slime"],"components":{"character":{"height":1.15,"radius":0.55,"step":0.2}},"scripts":{"Slime":{}}},"look":{"name":"Look","parent":"root","components":{"model":{"src":"slime.glb"}}}}}

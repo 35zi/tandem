@@ -1,0 +1,1 @@
+{"entities":{"root":{"name":"Island","components":{"model":{"src":"island.glb"},"body":{"shape":"mesh"}}},"grass":{"name":"Grass","parent":"root","components":{"scatter":{"kind":"grass","on":"root","count":1500,"area":[13.2,0,13.2],"round":true,"min":0.5,"max":0.95,"color":"#83c64a","color2":"#5da036","wind":0.35}}}}}

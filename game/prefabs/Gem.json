@@ -1,0 +1,1 @@
+{"entities":{"root":{"name":"Gem","tags":["gem"],"components":{"model":{"src":"gem.glb","tint":"#4fdcff","glow":0.7},"body":{"type":"kinematic","shape":"sphere","sensor":true}},"scripts":{"Gem":{}}}}}

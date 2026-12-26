@@ -1,0 +1,1 @@
+{"entities":{"root":{"name":"Goal","components":{"body":{"sensor":true,"shape":"box"}},"scripts":{"Checkpoint":{"goal":true}}},"flag":{"name":"Flag","parent":"root","components":{"model":{"src":"flag.glb","tint":"#ffc22e"}}}}}
