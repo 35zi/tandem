@@ -41,7 +41,7 @@
     "floor_2": {
       "name": "Floor",
       "pos": [1.903, 3.225, -14.331],
-      "components": { "mesh": { "shape": "box", "size": [10, 1, 10], "material": "grid" }, "body": {} }
+      "components": { "mesh": { "shape": "rounded", "size": [10, 1, 10], "material": "grid" }, "body": {} }
     }
   }
 }
