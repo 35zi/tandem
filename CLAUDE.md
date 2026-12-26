@@ -24,6 +24,8 @@ To test a whole level, write a small bot with `eval -`: set `game.find('Player')
 
 ## Two people, one project
 - With live sync on, everything saved in `game/` reaches the other person seconds later. Save working states, not half-finished ones.
+- The two open editors also have a direct live link (`engine/editor/live.js`, `net.js`): scene edits and cameras show at once, git does the saving. Scripts and assets still come through git. `status` shows who is connected under `live`.
+- **Engine changes update the other person's running program by themselves** as soon as they are synced: the window reloads, and a change in `host/` rebuilds and restarts it. So test engine changes well before `tandem sync`, with two copies cloned from a local bare repository.
 - Scene and prefab files merge by object and by setting, so you can both edit the same scene. Change only the objects you need. Never rewrite or reformat a whole scene file.
 - Scripts merge by line. Prefer a new small script over a big edit in a file the other person is working on. `git log -8 --format="%an %ar %s"` shows what they just did.
 - Read a file again right before you edit it.

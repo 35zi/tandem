@@ -8,3 +8,5 @@ game/**/*.json merge=tandem
 *.ogg binary
 *.wav binary
 engine/lib/** -diff linguist-vendored
+*.dll binary
+*.ico binary

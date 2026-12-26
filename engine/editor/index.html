@@ -20,5 +20,6 @@
 <section id="bottom"><nav><button data-tab="files">Files</button><button data-tab="console">Console <i id="errs"></i></button><button data-tab="activity">Activity</button><span class="sp"></span><span id="tabtools"></span></nav><div id="tab"></div></section>
 <div class="split v" data-var="--l" data-dir="1"></div><div class="split v" data-var="--r" data-dir="-1"></div><div class="split h" data-var="--b" data-dir="-1"></div>
 <input type="file" id="file" multiple hidden>
+<script>/* If an update ever breaks the editor, the next one still gets in. */new EventSource("/api/events").onmessage=e=>{if(JSON.parse(e.data).type==="update"&&!window.editor?.live)location.reload()}</script>
 <script type="module" src="/engine/editor/editor.js"></script>
 </html>

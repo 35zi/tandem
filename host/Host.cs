@@ -387,6 +387,9 @@ class Sync
         return null;
     }
 
+    /// The other editor says something new is on GitHub.
+    public void Kick() { nextFetch = DateTime.MinValue; }
+
     public void Loop()
     {
         while (true)
@@ -395,7 +398,7 @@ class Sync
             if (!Auto) continue;
             try
             {
-                bool quiet = (DateTime.UtcNow - LastChange).TotalSeconds > 2.5;
+                bool quiet = (DateTime.UtcNow - LastChange).TotalSeconds > 1.2;
                 bool changed = quiet && LastChange != DateTime.MinValue;
                 if (changed) LastChange = DateTime.MinValue;
                 if (changed || DateTime.UtcNow >= nextFetch) { Run(null, false); nextFetch = DateTime.UtcNow.AddSeconds(5); }
@@ -434,6 +437,7 @@ class Sync
             bool has = Git("rev-parse --verify --quiet " + up).Ok;
             if (has && Count("HEAD.." + up) > 0)
             {
+                string was = Git("rev-parse HEAD").Out.Trim();
                 var m = Git("merge --no-edit " + (side == "mine" ? "-X ours " : side == "theirs" ? "-X theirs " : "") + up);
                 if (!m.Ok)
                 {
@@ -449,6 +453,7 @@ class Sync
                     Set("error", First(m.Err + m.Out)); return m.Err + m.Out;
                 }
                 send("{\"type\":\"activity\"}");
+                if (Git("diff --name-only " + was + " HEAD -- engine host").Out.Trim() != "") send("{\"type\":\"update\"}");
             }
             conflicts = new List<object>();
             if (!has || Count(up + "..HEAD") > 0)
@@ -524,13 +529,19 @@ class Server
     readonly Dictionary<string, Pending> waiting = new Dictionary<string, Pending>();
     readonly HashSet<string> changed = new HashSet<string>();
     readonly object fileGate = new object();
-    Timer debounce; DateTime lastClient = DateTime.UtcNow; bool hadClient; public bool Stay; public Process Browser;
+    Timer debounce; DateTime lastClient = DateTime.UtcNow; bool hadClient; volatile bool leaving; public bool Stay; public Process Browser;
     class Pending { public ManualResetEvent Done = new ManualResetEvent(false); public string Reply; }
 
     public Server(string root, bool player) { this.root = root; this.player = player; gameDir = Path.Combine(root, "game"); }
 
-    public void Start()
+    public void Start(int takeover = 0)
     {
+        for (int i = 0; takeover > 0 && i < 60; i++) // after an update: the same address, so the open window carries on
+        {
+            http = new HttpListener(); http.Prefixes.Add("http://localhost:" + takeover + "/");
+            try { http.Start(); Port = takeover; break; } catch (HttpListenerException) { Thread.Sleep(150); }
+        }
+        if (Port == 0)
         for (Port = player ? 7520 : 7420; ; Port++)
         {
             http = new HttpListener(); http.Prefixes.Add("http://localhost:" + Port + "/");
@@ -547,7 +558,7 @@ class Server
             Watch(gameDir); Watch(Path.Combine(root, "engine"));
         }
         new Thread(Pings) { IsBackground = true }.Start();
-        new Thread(() => { while (true) { var c = http.GetContext(); ThreadPool.QueueUserWorkItem(_ => { try { Handle(c); } catch (Exception e) { Fail(c, 500, e.Message); } }); } }) { IsBackground = true }.Start();
+        new Thread(() => { while (true) { HttpListenerContext c; try { c = http.GetContext(); } catch { if (leaving) return; throw; } ThreadPool.QueueUserWorkItem(_ => { try { Handle(c); } catch (Exception e) { Fail(c, 500, e.Message); } }); } }) { IsBackground = true }.Start();
     }
 
     void Watch(string dir)
@@ -721,6 +732,22 @@ class Server
                     if (ok) Send(c, p.Reply); else Fail(c, 504, "the editor did not answer");
                     return;
                 }
+            case "livekey": // the private half stays on this PC, .tandem is never sent
+                {
+                    string f = Path.Combine(root, ".tandem", "live-key.json");
+                    lock (fileGate) { if (!File.Exists(f) && q["key"] is JObj) WriteSafe(f, new UTF8Encoding(false).GetBytes(Json.Flat(q["key"]))); }
+                    Send(c, File.Exists(f) ? ReadShared(f) : "{}"); return;
+                }
+            case "pull": Git.Kick(); Send(c, "{}"); return;
+            case "update":
+                {
+                    bool fresh; string e2 = Program.BuildNext(root, out fresh);
+                    if (e2 != null) { Fail(c, 500, e2); return; }
+                    Send(c, Json.Flat(Json.Obj("restart", fresh))); if (!fresh) return;
+                    Thread.Sleep(200); if (Program.HasWindow) Program.KeepPlace(); leaving = true; http.Stop(); http.Close();
+                    Process.Start(new ProcessStartInfo(Path.Combine(root, "bin", "Tandem.exe"), "--takeover " + Port + (Stay ? " --server" : "") + (Program.HasWindow ? " --window" : "") + (Browser != null ? " --browser " + Browser.Id : "")) { UseShellExecute = false });
+                    Process.GetCurrentProcess().Kill(); return; // a normal exit can hang on the closed listener
+                }
             case "sync": Send(c, Git.Status()); return;
             case "activity": Send(c, Git.Activity()); return;
             case "autosync": err = Git.Enable((q["on"] as bool?) == true, q.Str("name")); if (err != null) Fail(c, 400, err); else Send(c, Git.Status()); return;
@@ -728,7 +755,7 @@ class Server
             case "export": Send(c, Json.Flat(Json.Obj("path", Program.Export(root)))); return;
             case "openfile": { string f = Inside(gameDir, q.Str("path")); if (Path.GetExtension(f) == ".js" || Path.GetExtension(f) == ".json") Process.Start("notepad.exe", "\"" + f + "\""); else Process.Start("explorer.exe", "/select,\"" + f + "\""); Send(c, "{}"); return; }
             case "openfolder": Process.Start("explorer.exe", "\"" + Inside(root, q.Str("path")) + "\""); Send(c, "{}"); return;
-            case "window": if (Browser == null) Program.OpenWindow(root, "http://localhost:" + Port + "/", false); Send(c, "{}"); return;
+            case "window": Program.ShowWindow(root, this); Send(c, "{}"); return;
             case "quit": Send(c, "{}"); Thread.Sleep(100); Quit(); return;
         }
         Fail(c, 404, "unknown call");
@@ -754,13 +781,24 @@ static class Program
         {
             if (!player && Path.GetFileName(Assembly.GetExecutingAssembly().Location).ToLowerInvariant() == "tandem-cli.exe") { int code = Cli(root, a); if (a.Length > 0 && a[0] != "merge" && a[0] != "say" && a[0] != "talk") Talk.Unread(root); return code; }
             bool headless = a.Contains("--headless"), stay = headless || a.Contains("--server");
+            int over = Array.IndexOf(a, "--takeover");
+            if (over >= 0)
+            {
+                foreach (string f in Directory.GetFiles(Path.Combine(root, "bin"), "old-*.exe")) try { File.Delete(f); } catch { }
+                var n = new Server(root, false) { Stay = stay }; n.Start(int.Parse(a[over + 1]));
+                int br = Array.IndexOf(a, "--browser"); if (br >= 0) try { n.Browser = Process.GetProcessById(int.Parse(a[br + 1])); } catch { }
+                if (a.Contains("--window")) ShowWindow(root, n);
+                Thread.Sleep(Timeout.Infinite);
+            }
             if (!player)
             {
                 int port = Running(root);
                 if (port > 0) { if (!headless) Post(port, "window", "{}"); return 0; }
+                bool fresh; if (BuildNext(root, out fresh) == null && fresh) { Process.Start(new ProcessStartInfo(Path.Combine(root, "bin", "Tandem.exe"), string.Join(" ", a)) { UseShellExecute = true }); return 0; }
+                foreach (string f in Directory.GetFiles(Path.Combine(root, "bin"), "old-*.exe")) try { File.Delete(f); } catch { }
             }
             var s = new Server(root, player) { Stay = stay }; s.Start();
-            if (!a.Contains("--server")) { var p = OpenWindow(root, "http://localhost:" + s.Port + "/", headless); if (headless) s.Browser = p; }
+            if (headless) s.Browser = OpenWindow(root, "http://localhost:" + s.Port + "/", true); else if (!a.Contains("--server")) ShowWindow(root, s);
             Thread.Sleep(Timeout.Infinite);
             return 0;
         }
@@ -772,6 +810,15 @@ static class Program
         }
     }
 
+    public static volatile bool HasWindow;
+    public static void KeepPlace() { App.KeepPlace(); }
+    public static void ShowWindow(string root, Server s)
+    {
+        string url = "http://localhost:" + s.Port + "/";
+        try { App.Open(root, url, () => { HasWindow = false; if (!s.Stay) s.Quit(); }); HasWindow = true; }
+        catch (Exception) { OpenWindow(root, url, false); } // an old PC without WebView2: Edge or Chrome without tabs
+    }
+
     public static Process OpenWindow(string root, string url, bool headless)
     {
         string pf = Environment.GetEnvironmentVariable("ProgramFiles(x86)") ?? "", pf64 = Environment.GetEnvironmentVariable("ProgramW6432") ?? "";
@@ -781,6 +828,25 @@ static class Program
         string args = (headless ? "--headless=new --window-size=1600,900 --mute-audio " : "--window-size=1680,980 ") + "--app=" + url + " --user-data-dir=\"" + prof + "\" --no-first-run --no-default-browser-check --hide-crash-restore-bubble"
             + " --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --autoplay-policy=no-user-gesture-required --force_high_performance_gpu --disable-features=Translate,CalculateNativeWinOcclusion";
         return Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false });
+    }
+
+    static string Source(string root) { return File.ReadAllText(Path.Combine(root, "host", "Host.cs")) + File.ReadAllText(Path.Combine(root, "host", "App.cs")); }
+
+    // Builds the host again when its code changed. A running exe cannot be overwritten, but it can be renamed.
+    public static string BuildNext(string root, out bool fresh)
+    {
+        fresh = false; string bin = Path.Combine(root, "bin"), mark = Path.Combine(bin, "built-from.txt"), next = Path.Combine(bin, "next");
+        if (File.Exists(mark) && File.ReadAllText(mark) == Source(root)) return null;
+        using (var p = Process.Start(new ProcessStartInfo("cmd.exe", "/c \"\"" + Path.Combine(root, "host", "build.cmd") + "\" bin\\next\"") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, WorkingDirectory = root }))
+        { string o = p.StandardOutput.ReadToEnd(); p.WaitForExit(); if (p.ExitCode != 0) return "The new version could not be built, so the old one keeps running. " + o; }
+        foreach (string n in new[] { "Tandem.exe", "tandem-cli.exe" })
+        {
+            string at = Path.Combine(bin, n), old = Path.Combine(bin, "old-" + DateTime.UtcNow.Ticks + ".exe");
+            if (File.Exists(at)) File.Move(at, old);
+            try { File.Move(Path.Combine(next, n), at); } catch { if (File.Exists(old)) File.Move(old, at); throw; }
+        }
+        foreach (string f in Directory.GetFiles(next, "*.dll")) try { File.Copy(f, Path.Combine(bin, Path.GetFileName(f)), true); } catch { } // in use = the same file
+        File.Copy(Path.Combine(next, "built-from.txt"), mark, true); fresh = true; return null;
     }
 
     public static void KillTree(Process p)
@@ -842,6 +908,7 @@ static class Program
             File.Copy(Path.Combine(root, "engine", "player", "index.html"), Path.Combine(t, "index.html"), true);
         }
         File.Copy(Path.Combine(root, "bin", "Tandem.exe"), Path.Combine(w, name + ".exe"), true);
+        foreach (string f in Directory.GetFiles(Path.Combine(root, "host", "webview2"), "*.dll")) File.Copy(f, Path.Combine(w, Path.GetFileName(f)), true);
         File.WriteAllText(Path.Combine(w, "player.flag"), "This file tells the exe to run the game instead of the editor.");
         return build;
     }

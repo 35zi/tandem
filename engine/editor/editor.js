@@ -1,5 +1,6 @@
 import { THREE, Game, Project, View, COMPONENTS, ENVIRONMENT, withDefaults, environment, same, forgetModels } from 'tandem';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { Live, applyOps } from './live.js';
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
 
 const $ = q => document.querySelector(q), copy = v => (v === undefined ? undefined : structuredClone(v)), DEG = 180 / Math.PI, round = v => +(+v).toFixed(3);
@@ -19,24 +20,36 @@ const queued = new Set(); const later = f => { if (!queued.has(f)) { queued.add(
 let noteT; function note(t, s = 3) { const n = $('#note'); n.textContent = t; n.hidden = false; clearTimeout(noteT); noteT = setTimeout(() => (n.hidden = true), s * 1000); }
 
 // ---------------------------------------------------------------- state
-const canvas = $('#canvas'), view = new View(canvas); let project, edit, run = null, scene = '', data = null, base = '', sel = [], undo = [], redo = [], before = '', saving = null, dirty = false, sync = { state: 'off' }, closed = new Set(), engineChanged = false;
+const canvas = $('#canvas'), view = new View(canvas); let project, edit, run = null, scene = '', data = null, base = '', sel = [], undo = [], redo = [], before = '', saving = null, dirty = false, sync = { state: 'off' }, closed = new Set(), live = null, foreign = [], glide = new Map();
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 /** Take the change from `a` to `b` and put it on top of `cur`. Used for undo, so a friend's work is never undone. */
 function patch(a, b, cur) { if (same(a, b)) return cur; if (!isObj(a) || !isObj(b) || !isObj(cur)) return copy(b); const out = { ...cur }; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { if (same(a[k], b[k])) continue; if (!(k in b)) delete out[k]; else out[k] = k in cur ? patch(a[k], b[k], cur[k]) : copy(b[k]); } return out; }
 
 const E = id => data.entities[id], rootId = id => id.split('/')[0];
-function commit() { const now = JSON.stringify(data); if (now === before) return; undo.push([before, now]); if (undo.length > 200) undo.shift(); redo = []; before = now; changed(); }
-function changed() { sel = sel.filter(id => data.entities[id]); edit.apply(data); dirty = true; clearTimeout(saving); saving = setTimeout(save, 250); refresh(); }
-function step(from, to, flip) { const s = from.pop(); if (!s) return; to.push(s); const [a, b] = flip ? [s[1], s[0]] : s; data = patch(JSON.parse(a), JSON.parse(b), data); before = JSON.stringify(data); changed(); }
+/** Live changes from others belong to them: they must not end up in our undo. */
+function settle() { if (foreign.length) { before = JSON.stringify(applyOps(JSON.parse(before), foreign)); foreign = []; } }
+function commit() { settle(); const now = JSON.stringify(data); if (now === before) return; undo.push([before, now]); if (undo.length > 200) undo.shift(); redo = []; before = now; changed(); }
+function changed() { sel = sel.filter(id => data.entities[id]); edit.apply(data); glide.clear(); live?.touch(); dirty = true; clearTimeout(saving); saving = setTimeout(save, 250); refresh(); }
+function step(from, to, flip) { settle(); const s = from.pop(); if (!s) return; to.push(s); const [a, b] = flip ? [s[1], s[0]] : s; data = patch(JSON.parse(a), JSON.parse(b), data); before = JSON.stringify(data); changed(); }
+/** A change that arrives while the other person is making it. Moves glide, the rest is built at once. */
+function applyRemote(ops) {
+  data = applyOps(data, ops); foreign.push(...ops); dirty = true; let build = false;
+  for (const [p, v] of ops) { const e = p.length === 3 && p[0] === 'entities' && Array.isArray(v) && edit.entities.get(p[1]), o = e?.obj; if (!o || !['pos', 'rot', 'scale'].includes(p[2])) { build = true; continue; } const g = glide.get(p[1]) || {}; if (p[2] === 'pos') g.p = new THREE.Vector3(...v); if (p[2] === 'rot') g.q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...v.map(a => a / DEG), 'YXZ')); if (p[2] === 'scale') g.s = new THREE.Vector3(...v); glide.set(p[1], g); }
+  if (build) later(rebuilt); clearTimeout(saving); saving = setTimeout(() => { rebuilt(); save(); }, 300);
+}
+function rebuilt() { if (drag) return; sel = sel.filter(id => data.entities[id]); edit.apply(data); glide.clear(); refresh(); }
+function slide(dt) { const k = 1 - Math.exp(-22 * dt); for (const [id, g] of glide) { const o = edit.entities.get(id)?.obj; if (!o || drag?.list.some(d => d[0] === id)) { glide.delete(id); continue; } if (g.p) o.position.lerp(g.p, k); if (g.q) o.quaternion.slerp(g.q, k); if (g.s) o.scale.lerp(g.s, k); } }
 let busy = false;
 async function save() {
-  if (busy) { saving = setTimeout(save, 100); return; } busy = true; dirty = false; const name = scene;
-  try { const r = await api('write', { path: `scenes/${name}.json`, text: JSON.stringify(data), base }); if (name !== scene) return; base = r.text; if (!dirty) { const got = JSON.parse(r.text); if (!same(got, data)) { data = got; before = JSON.stringify(data); edit.apply(data); refresh(); } } }
+  if (busy || drag) { clearTimeout(saving); saving = setTimeout(save, 100); return; } busy = true; dirty = false; const name = scene, mine = JSON.stringify(data);
+  try { const r = await api('write', { path: `scenes/${name}.json`, text: mine, base }); if (name !== scene) return; base = r.text; takeDisk(JSON.parse(mine), JSON.parse(r.text)); }
   catch (e) { console.error('Could not save: ' + e.message); } finally { busy = false; }
 }
+/** The file has news from Claude or GitHub. Put them on top of what is open, also in the middle of a move. */
+function takeDisk(was, now) { const next = patch(was, now, data); if (next === data || same(next, data)) return; settle(); before = JSON.stringify(patch(was, now, JSON.parse(before))); data = next; data.entities ||= {}; live?.touch(); rebuilt(); }
 async function openScene(name) {
-  if (dirty) { clearTimeout(saving); await save(); } if (run) stop(); const t = await (await fetch(`/game/scenes/${name}.json`)).text(); const d = JSON.parse(t); scene = name; base = t; data = d; data.entities ||= {}; before = JSON.stringify(data); undo = []; redo = []; sel = [];
-  await build(); localStorage.tandemScene = name; refresh(); drawScenes();
+  if (dirty) { clearTimeout(saving); await save(); } if (run) stop(); const t = await (await fetch(`/game/scenes/${name}.json`)).text(); const d = JSON.parse(t); scene = name; base = t; data = d; data.entities ||= {}; before = JSON.stringify(data); undo = []; redo = []; sel = []; foreign = []; glide.clear(); live?.reset();
+  await build(); localStorage.tandemScene = name; refresh(); drawScenes(); live?.draw();
 }
 async function build() { const old = edit; edit = new Game({ view, project, mode: 'edit' }); await edit.load(data); edit.scene.add(grid); old?.dispose(); if (!run) view.attach(edit.scene, data.environment); }
 async function loadProject() { project = await new Project(`/g/${Date.now()}/`).load(); $('#proj').textContent = project.info.name || 'Untitled'; document.title = `${project.info.name || 'Untitled'} - Tandem`; }
@@ -51,11 +64,11 @@ const giz = new TransformControls(cam, canvas), proxy = new THREE.Object3D(); gi
 const topSel = () => sel.filter(id => { let p = E(id)?.parent; while (p) { if (sel.includes(p)) return false; p = E(p)?.parent; } return true; });
 giz.addEventListener('dragging-changed', ev => {
   if (ev.value) { proxy.updateMatrixWorld(); drag = { from: proxy.matrixWorld.clone().invert(), list: topSel().map(id => [id, edit.entities.get(id).obj]).filter(x => x[1]).map(([id, o]) => [id, o, o.matrixWorld.clone(), copy(E(id))]) }; }
-  else if (drag) { drag = null; commit(); showGizmo(); }
+  else if (drag) { drag = null; commit(); edit.apply(data); showGizmo(); }
 });
 giz.addEventListener('objectChange', () => {
   if (!drag) return; proxy.updateMatrixWorld(); const d = proxy.matrixWorld.clone().multiply(drag.from), m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
-  for (const [id, o, w] of drag.list) { m.multiplyMatrices(d, w).premultiply(o.parent.matrixWorld.clone().invert()).decompose(p, q, s); o.position.copy(p); const e = E(id); if (tool === 'translate' || drag.list.length > 1) e.pos = p.toArray().map(round); if (tool === 'rotate') { const r = new THREE.Euler().setFromQuaternion(q, 'YXZ'); o.quaternion.copy(q); e.rot = [r.x, r.y, r.z].map(v => round(v * DEG)); } if (tool === 'scale') { o.scale.copy(s); e.scale = s.toArray().map(round); } }
+  for (const [id, o, w] of drag.list) { m.multiplyMatrices(d, w).premultiply(o.parent.matrixWorld.clone().invert()).decompose(p, q, s); const e = E(id); if (!e) continue; o.position.copy(p); if (tool === 'translate' || drag.list.length > 1) e.pos = p.toArray().map(round); if (tool === 'rotate') { const r = new THREE.Euler().setFromQuaternion(q, 'YXZ'); o.quaternion.copy(q); e.rot = [r.x, r.y, r.z].map(v => round(v * DEG)); } if (tool === 'scale') { o.scale.copy(s); e.scale = s.toArray().map(round); } }
   later(drawInspector);
 });
 function setTool(t) { tool = t; document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); showGizmo(); }
@@ -92,9 +105,9 @@ function focusOn() { const b = new THREE.Box3(); for (const id of sel) { const e
 let last = performance.now(), statT = 0;
 function frame(now) { requestAnimationFrame(frame); const dt = Math.max(0, (now - last) / 1000); last = now; draw(dt); if ((statT += dt) > 0.5) { statT = 0; const s = view.stats; $('#stats').textContent = `${s.fps} fps  ${s.calls} draws`; } }
 function draw(dt) {
-  if (!edit) return; if (run) { if (!run.loading) { run.tick(dt); run.render(null, dt); } return; }
+  if (!edit) return; if (run) { if (!run.loading) { run.tick(dt); live?.frame(dt, run._cam); run.render(null, dt); } return; }
   if (nav.fly && nav.keys.size) { const k = c => (nav.keys.has(c) ? 1 : 0), v = new THREE.Vector3(k('KeyD') - k('KeyA'), 0, k('KeyS') - k('KeyW')).applyQuaternion(cam.quaternion); v.y += k('KeyE') - k('KeyQ'); nav.at.addScaledVector(v, nav.speed * dt * (nav.keys.has('ShiftLeft') ? 4 : 1)); placeCam(); }
-  edit.tick(dt); for (const s of icons.children) s.userData.src.getWorldPosition(s.position); outline.renderScene = edit.scene; outline.renderCamera = cam; edit.render(cam, dt);
+  edit.tick(dt); slide(dt); live?.frame(dt, cam); for (const s of icons.children) s.userData.src.getWorldPosition(s.position); outline.renderScene = edit.scene; outline.renderCamera = cam; edit.render(cam, dt);
 }
 
 // ---------------------------------------------------------------- play
@@ -200,7 +213,7 @@ canvas.ondrop = e => { const f = e.dataTransfer.getData('file'); if (f) { e.prev
 
 // ---------------------------------------------------------------- working together
 const WORDS = { off: 'Work together', ok: 'Live', offline: 'Offline', conflict: 'Conflict', 'no-access': 'No access', 'no-git': 'Git missing', 'no-repo': 'Not connected', error: 'Sync problem' };
-function drawSync() { const b = $('#sync'); b.className = sync.state === 'ok' ? 'ok' : sync.state === 'off' ? '' : 'bad'; b.lastElementChild.textContent = sync.state === 'ok' && sync.name ? `Live as ${sync.name}` : WORDS[sync.state] || sync.state; b.title = sync.detail || ''; }
+function drawSync() { live?.sync(sync); const b = $('#sync'); b.className = sync.state === 'ok' ? 'ok' : sync.state === 'off' ? '' : 'bad'; b.lastElementChild.textContent = sync.state === 'ok' && sync.name ? `Live as ${sync.name}` : WORDS[sync.state] || sync.state; b.title = sync.detail || ''; }
 function syncDialog() {
   const web = (sync.remote || '').replace(/\.git$/, '').replace(/^git@github\.com:/, 'https://github.com/'), err = el('p', { class: 'err' }), name = el('input', { type: 'text', value: sync.name || '', placeholder: 'Name your friend will see' }), kids = []; let d;
   const go = async (what, body) => { err.textContent = 'Working...'; try { sync = await api(what, body); drawSync(); d.close(); drawTab(); } catch (e) { err.textContent = e.message; } };
@@ -216,11 +229,18 @@ async function reload() { if (reloading) { again = true; return reloading; } rel
 /** New script code goes into the running game without a restart. */
 function hot() { run.project.classes = project.classes; run.project.prefabs = project.prefabs; run.project.base = project.base; for (const e of run.entities.values()) for (const n in e.scripts) if (project.classes[n]) { Object.setPrototypeOf(e.scripts[n], project.classes[n].prototype); e.scripts[n]._off = false; e.scripts[n]._bad = 0; } note('Scripts updated while playing'); }
 /** Messages from the other person or their Claude pop up in the editor. */
-async function newTalk(files) { for (const f of files) try { const all = (await (await fetch('/' + f)).text()).split(/^## /m), [head, ...rest] = all[all.length - 1].split('\n'), who = head.slice(head.indexOf(' ') + 1).trim(); if (who && who !== sync.name) note(`${who}: ${rest.join(' ').trim().slice(0, 240)}`, 14); } catch { /* gone again */ } }
+async function newTalk(files) { for (const f of files) if (f.endsWith('.md')) try { const all = (await (await fetch('/' + f)).text()).split(/^## /m), [head, ...rest] = all[all.length - 1].split('\n'), who = head.slice(head.indexOf(' ') + 1).trim(); if (who && who !== sync.name) note(`${who}: ${rest.join(' ').trim().slice(0, 240)}`, 14); } catch { /* gone again */ } }
+/** New engine code came from GitHub: wait for a quiet moment, then load it. The host restarts itself when it has to. */
+let updating = false; const quiet = () => !run && !drag && !dirty && !busy && !down && !nav.fly && !document.querySelector('dialog[open]') && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+async function update() {
+  if (updating) return; updating = true; note('A Tandem update is ready. It loads by itself when you stop editing.', 8); while (!quiet()) await wait(0.5); await wait(0.4); while (!quiet()) await wait(0.3);
+  localStorage.tandemView = JSON.stringify({ scene, yaw: nav.yaw, pitch: nav.pitch, dist: nav.dist, at: nav.at.toArray(), done: true }); note('Updating Tandem...', 30); live?.stop();
+  try { const r = await api('update'); if (r.restart) return; } catch (e) { console.error('Update: ' + e.message); } location.reload(); // with a restart the page reloads on the next hello
+}
 async function onFiles(paths) {
   const talk = paths.filter(p => p.startsWith('game/talk/')); if (talk.length) { newTalk(talk); paths = paths.filter(p => !talk.includes(p)); }
-  if (paths.some(p => p.startsWith('engine/'))) { engineChanged = true; note('The engine was updated. Press Ctrl+R to reload.', 10); }
-  const mine = `game/scenes/${scene}.json`; if (paths.includes(mine) && !busy) { try { const t = await (await fetch('/' + mine)).text(); if (t !== base) { if (dirty) { clearTimeout(saving); await save(); } else { data = JSON.parse(t); data.entities ||= {}; base = t; before = JSON.stringify(data); sel = sel.filter(E); edit.apply(data); refresh(); } } } catch (e) { console.error(`${mine}: ${e.message}`); } }
+  if (talk.some(p => p.includes('/live-'))) live?.keys(true); if (paths.some(p => p.startsWith('engine/')) && !updating) note('The engine was changed. Press Ctrl+R to reload.', 10);
+  const mine = `game/scenes/${scene}.json`; if (paths.includes(mine) && !busy) { try { const t = await (await fetch('/' + mine)).text(); if (t !== base) { if (dirty && !drag) { clearTimeout(saving); await save(); } else { const was = JSON.parse(base); base = t; takeDisk(was, JSON.parse(t)); } } } catch (e) { console.error(`${mine}: ${e.message}`); } }
   if (paths.some(p => p.startsWith('game/') && !p.startsWith('game/scenes/'))) { if (paths.some(p => /\.(glb|gltf|bin)$/.test(p))) forgetModels(); await reload(); } else if (paths.some(p => p.startsWith('game/scenes/') && !project.files.includes(p.slice(5)))) { project.files = await (await fetch('/game/files.json')).json(); drawScenes(); drawTab(); }
 }
 
@@ -241,16 +261,17 @@ const COMMANDS = {
   async key(a) { if (!run) throw new Error('Start the game first: tandem play'); const t = +a[1] || 0.1; for (const k of a[0].split('+')) run.input.hold(k, t); await wait(t + 0.05); return { text: 'ok' }; },
   async mouse(a) { if (!run) throw new Error('Start the game first: tandem play'); run.input._acc.dx += +a[0]; run.input._acc.dy += +a[1] || 0; await wait(0.1); return { text: 'ok' }; }, async wait(a) { await wait(+a[0] || 1); return { text: 'ok' }; },
   async check() { await reload(); const b = lint(); if (b.length) throw new Error(b.join('\n')); return { text: 'No problems found' }; },
-  async status() { return { text: { editor: run ? (run.paused ? 'paused' : 'playing') : 'editing', scene, objects: Object.keys(data.entities).length, selected: sel, errors, ...view.stats, sync } }; },
+  async status() { return { text: { editor: run ? (run.paused ? 'paused' : 'playing') : 'editing', scene, objects: Object.keys(data.entities).length, selected: sel, errors, ...view.stats, sync, live: live?.status() } }; },
   async tree() { const o = []; const g = run || edit; const go = (e, d) => { o.push(`${'  '.repeat(d)}${e.id}  "${e.name}"  at ${e.obj.position.toArray().map(v => v.toFixed(1)).join(',')}  ${[...Object.keys(e.data.components || {}), ...Object.keys(e.data.scripts || {}).map(s => s + '.js')].join(' ')}`); e.children.forEach(c => go(c, d + 1)); }; for (const e of g.entities.values()) if (!e.parent) go(e, 0); return { text: o.join('\n') }; },
   async components(a) { const f = (k, d) => `${k}: ${d.about || ''}\n` + Object.entries(d.fields).map(([n, x]) => `    ${n} = ${JSON.stringify(x.def)}${x.options ? '  one of ' + x.options.join(' | ') : ''}${x.hint ? '  (' + x.hint + ')' : ''}`).join('\n'); const all = { ...COMPONENTS, environment: { about: 'Scene settings, under "environment" in the scene file.', fields: ENVIRONMENT } }; return { text: Object.entries(all).filter(([k]) => !a[0] || a.includes(k)).map(([k, d]) => f(k, d)).join('\n\n') }; },
   async scene(a) { await openScene(a[0]); return { text: 'Opened ' + a[0] }; }, async select(a) { sel = a.filter(E); refresh(); if (sel.length) focusOn(); return { text: sel.join(' ') || 'nothing selected' }; }, async quality(a) { view.setQuality(a[0]); $('#quality').value = a[0]; return { text: 'ok' }; },
   async eval(a, js) { const F = (async () => {}).constructor, names = ['game', 'editor', 'THREE'], vals = [run || edit, editor, THREE]; let fn; try { fn = new F(...names, `return (${js}\n)`); } catch { fn = new F(...names, js); } const r = await fn(...vals); return { text: r === undefined ? 'ok' : typeof r === 'string' ? r : JSON.stringify(r, (k, v) => (v && v.isVector3 ? v.toArray().map(round) : v instanceof Set ? [...v] : v && (v.isObject3D || v.obj?.isObject3D) ? `<${v.name || v.type}>` : v), 1) ?? String(r) }; },
 };
-const editor = (window.editor = { get data() { return data; }, get run() { return run; }, get edit() { return edit; }, get project() { return project; }, get selected() { return sel; }, view, cam, nav, commit, select, play, stop, reload, addObject, placeCam, focusOn, refresh });
+const editor = (window.editor = { get data() { return data; }, get run() { return run; }, get edit() { return edit; }, get project() { return project; }, get selected() { return sel; }, view, cam, nav, commit, select, play, stop, reload, addObject, placeCam, focusOn, refresh, get live() { return live; } });
 function listen() {
   const s = new EventSource('/api/events'); let first = true;
-  s.onmessage = async ev => { const m = JSON.parse(ev.data); if (m.type === 'hello') { if (!first) { note('Connected again'); onFiles([`game/scenes/${scene}.json`]); } first = false; sync = await api('sync'); drawSync(); }
+  s.onmessage = async ev => { const m = JSON.parse(ev.data); if (m.type === 'hello') { if (!first && updating) { location.reload(); return; } if (!first) { note('Connected again'); onFiles([`game/scenes/${scene}.json`]); } first = false; sync = await api('sync'); drawSync(); }
+    if (m.type === 'update') update(); if (m.type === 'activity') live?.pushed();
     if (m.type === 'files') onFiles(m.paths); if (m.type === 'sync') { const was = sync.state; sync = m; drawSync(); if (m.state !== was && !['ok', 'off'].includes(m.state)) note(m.detail || WORDS[m.state], 6); } if (m.type === 'activity' && tab === 'activity') drawTab();
     if (m.type === 'cmd') { let r; try { const f = COMMANDS[m.cmd]; if (!f) throw new Error(`Unknown command "${m.cmd}". Try: tandem help`); r = await f(m.args, m.js); } catch (e) { r = { error: e.message + (m.cmd === 'eval' && e.stack ? '\n' + e.stack.split('\n').slice(1, 4).join('\n') : '') }; } fetch('/api/reply/' + m.id, { method: 'POST', headers: { 'X-Tandem': '1' }, body: JSON.stringify(r) }); } };
   s.onerror = () => { $('#sync').className = 'bad'; $('#sync').lastElementChild.textContent = 'Tandem was closed'; };
@@ -258,7 +279,7 @@ function listen() {
 
 // ---------------------------------------------------------------- keys and buttons
 addEventListener('keydown', e => {
-  if (e.key === 'Control') { ctrl = true; setSnap(); } if (e.code === 'F5') { e.preventDefault(); run ? stop() : play(); return; } if (e.code === 'F6') { e.preventDefault(); pause(); return; } if (run || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.querySelector('dialog[open]')) return; nav.keys.add(e.code); if (nav.fly) return;
+  if (e.key === 'Control') { ctrl = true; setSnap(); } if (e.ctrlKey && e.code === 'KeyR') { e.preventDefault(); location.reload(); return; } if (e.code === 'F11') { e.preventDefault(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); return; } if (e.code === 'F5') { e.preventDefault(); run ? stop() : play(); return; } if (e.code === 'F6') { e.preventDefault(); pause(); return; } if (run || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.querySelector('dialog[open]')) return; nav.keys.add(e.code); if (nav.fly) return;
   const k = e.key.toLowerCase(); if (e.ctrlKey) { const f = { z: () => (e.shiftKey ? step(redo, undo) : step(undo, redo, true)), y: () => step(redo, undo), d: () => { const c = clip; copySel(); paste(); clip = c; }, c: copySel, v: paste, s: () => { clearTimeout(saving); save().then(() => note('Saved')); }, a: () => { sel = Object.keys(data.entities); refresh(); } }[k]; if (f) { e.preventDefault(); f(); } return; }
   ({ q: () => setTool('select'), w: () => setTool('translate'), e: () => setTool('rotate'), r: () => setTool('scale'), x: () => $('#space').click(), f: focusOn, delete: remove, f2: () => sel[0] && rename(sel[0]), escape: () => select(null) })[k]?.();
 });
@@ -271,5 +292,7 @@ $('#export').onclick = async () => { note('Building the game...', 60); try { if 
 for (const s of document.querySelectorAll('.split')) { const v = s.dataset.var, root = document.documentElement; if (localStorage['tandem' + v]) root.style.setProperty(v, localStorage['tandem' + v]); s.onpointerdown = e => { s.setPointerCapture(e.pointerId); s.onpointermove = m => { const now = parseFloat(getComputedStyle(root).getPropertyValue(v)), n = Math.max(120, Math.min(700, now + (v === '--b' ? m.movementY : m.movementX) * s.dataset.dir)) + 'px'; root.style.setProperty(v, n); localStorage['tandem' + v] = n; spl(); }; s.onpointerup = () => { s.onpointermove = null; }; }; }
 function spl() { const [l, r, b] = [$('#left'), $('#right'), $('#bottom')].map(x => x.getBoundingClientRect()), s = document.querySelectorAll('.split'); s[0].style.cssText = `left:${l.right - 3}px;height:${l.height}px`; s[1].style.cssText = `left:${r.left - 4}px;height:${r.height}px`; s[2].style.cssText = `top:${b.top - 4}px;width:${b.width}px`; } addEventListener('resize', spl); spl();
 
-try { drawPlay(); setTool('translate'); setSnap(); await loadProject(); const want = localStorage.tandemScene, has = n => project.files.includes(`scenes/${n}.json`); await openScene(has(want) ? want : has(project.info.start) ? project.info.start : project.files.find(f => f.startsWith('scenes/')).slice(7, -5)); drawTab(); listen(); requestAnimationFrame(frame); }
+live = new Live({ api, note, over, canvas, cam, host: $('#view'), applyRemote, get data() { return data; }, get scene() { return scene; }, get run() { return run && !run.loading ? run : null; }, get edit() { return edit; }, get selected() { return sel; }, get dragging() { return !!drag; }, get flying() { return !!down && down.b !== undefined; },
+  lookAt(head, aim) { nav.at.copy(head); const d = aim.clone().sub(head); nav.yaw = Math.atan2(-d.x, -d.z) + 0.5; nav.pitch = -0.3; nav.dist = 7; placeCam(); } });
+try { drawPlay(); setTool('translate'); setSnap(); await loadProject(); const want = localStorage.tandemScene, has = n => project.files.includes(`scenes/${n}.json`); await openScene(has(want) ? want : has(project.info.start) ? project.info.start : project.files.find(f => f.startsWith('scenes/')).slice(7, -5)); drawTab(); try { const v = JSON.parse(localStorage.tandemView || 'null'); delete localStorage.tandemView; if (v && v.scene === scene) { Object.assign(nav, { yaw: v.yaw, pitch: v.pitch, dist: v.dist }); nav.at.fromArray(v.at); placeCam(); note('Tandem is up to date', 4); } } catch { /* start fresh */ } listen(); requestAnimationFrame(frame); }
 catch (e) { console.error(e); note('Could not open the project: ' + e.message, 1e5); tab = 'console'; drawTab(); listen(); }

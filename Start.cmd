@@ -1,11 +1,12 @@
 @echo off
-rem Double-click to open the Tandem editor. Builds the small host program the first time.
+rem Double-click to open Tandem. Builds the small program the first time and puts a shortcut on the desktop.
 setlocal
 cd /d "%~dp0"
-fc /b host\Host.cs bin\built-from.txt >nul 2>nul
-if errorlevel 1 (
-  if exist bin\tandem-cli.exe bin\tandem-cli.exe quit >nul 2>nul
+if not exist bin\Tandem.exe (
   echo Getting Tandem ready...
   call host\build.cmd || (pause & exit /b 1)
+)
+if not exist bin\shortcut.txt (
+  powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Tandem.lnk'); $s.TargetPath=(Resolve-Path 'bin\Tandem.exe').Path; $s.WorkingDirectory=(Get-Location).Path; $s.Save()" && echo done>bin\shortcut.txt
 )
 start "" bin\Tandem.exe

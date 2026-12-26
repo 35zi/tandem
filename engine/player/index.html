@@ -15,7 +15,7 @@ try {
   await game.load(new URLSearchParams(location.search).get('scene') || project.info.start); msg.remove(); window.game = game;
   if (location.hostname === 'localhost') new EventSource('./api/events'); // tells the small host program that the game is still open
   let last = performance.now(); const frame = now => { const dt = Math.max(0, (now - last) / 1000); last = now; game.tick(dt); game.render(null, dt); requestAnimationFrame(frame); }; requestAnimationFrame(frame);
-  addEventListener('keydown', e => { if (e.code === 'F11') return; if (e.altKey && e.code === 'Enter') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); });
+  addEventListener('keydown', e => { if (e.code === 'F11' || (e.altKey && e.code === 'Enter')) document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); });
 } catch (e) { msg.textContent = 'The game could not start.\n' + e.message; console.error(e); }
 </script>
 </html>
