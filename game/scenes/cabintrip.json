@@ -37,6 +37,11 @@
       "name": "Floor",
       "pos": [18.996, 0, -23.559],
       "components": { "mesh": { "shape": "box", "size": [20, 1, 20], "material": "plain", "flat": false }, "body": {} }
+    },
+    "sphere": {
+      "name": "Sphere",
+      "pos": [1.544, 0, -0.652],
+      "components": { "mesh": { "shape": "sphere" }, "body": {} }
     }
   }
 }
