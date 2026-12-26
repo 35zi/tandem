@@ -36,7 +36,7 @@
     "floor_2": {
       "name": "Floor",
       "pos": [18.996, 0, -23.559],
-      "components": { "mesh": { "shape": "box", "size": [20, 1, 20], "material": "planks", "flat": false }, "body": {} }
+      "components": { "mesh": { "shape": "box", "size": [20, 1, 20], "material": "plain", "flat": false }, "body": {} }
     }
   }
 }
