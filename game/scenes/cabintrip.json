@@ -40,7 +40,7 @@
     },
     "floor_2": {
       "name": "Floor",
-      "pos": [0.04, 3.765, -16.237],
+      "pos": [0.624, 2.492, -14.331],
       "components": { "mesh": { "shape": "box", "size": [20, 1, 20], "material": "grid" }, "body": {} }
     }
   }
