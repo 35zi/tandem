@@ -32,6 +32,11 @@
       "name": "Ramp",
       "pos": [0.522, 1.497, 0],
       "components": { "mesh": { "shape": "wedge", "size": [2, 1, 3] }, "body": {} }
+    },
+    "floor_2": {
+      "name": "Floor",
+      "pos": [18.996, 0, 0.963],
+      "components": { "mesh": { "shape": "box", "size": [20, 1, 20], "material": "grid" }, "body": {} }
     }
   }
 }
